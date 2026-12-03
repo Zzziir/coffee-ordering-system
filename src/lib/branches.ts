@@ -14,6 +14,7 @@
 
 import type { BranchId, OrderChannel, PaymentMethod } from "./types";
 import { CHANNEL_LABEL, PAYMENT_LABEL } from "./types";
+import { customerPayments } from "./payments";
 
 /** Opening window for one weekday. `null` means closed that day. */
 export type DayHours = { open: string; close: string } | null;
@@ -285,12 +286,13 @@ export function branchesForPrompt(): string {
     const channels = branch.channels
       .map((c) => CHANNEL_LABEL[c].toLowerCase())
       .join(", ");
-    const payments = branch.payments.map((p) => PAYMENT_LABEL[p]).join(", ");
+    const label = (methods: PaymentMethod[]) => methods.map((p) => PAYMENT_LABEL[p]).join(", ");
     return [
       `- ${branchFullName(branch)} — ${branchAddress(branch)}`,
       `  Hours: ${hoursSummary(branch).join(" | ")}`,
       `  Service: ${channels}; orders are collected at the ${branch.pickupNoun}`,
-      `  Payments accepted: ${payments}`,
+      `  Paying in the app: ${label(customerPayments(branch))}`,
+      `  Paying at the ${branch.pickupNoun}: ${label(branch.payments)}`,
     ].join("\n");
   }).join("\n");
 }

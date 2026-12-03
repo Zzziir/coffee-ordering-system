@@ -7,6 +7,7 @@ import { getCustomer } from "@/lib/customer";
 import { getMenu } from "@/lib/menu-store";
 import { drinkStickers, isDrinkItem } from "@/lib/menu";
 import { getLoyalty } from "@/lib/loyalty";
+import { customerPayments } from "@/lib/payments";
 import type { OrderChannel, OrderLine, PaymentMethod, SelectedGroup } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -70,9 +71,11 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
-  if (!branch.payments.includes(paymentMethod)) {
+  // The customer list, not the branch's full one: online methods aren't
+  // connected yet, and accepting them here would save unpaid orders as paid.
+  if (!customerPayments(branch).includes(paymentMethod)) {
     return NextResponse.json(
-      { error: `${branch.name} doesn't accept that payment method.` },
+      { error: `${branch.name} doesn't take that payment method online yet.` },
       { status: 400 },
     );
   }

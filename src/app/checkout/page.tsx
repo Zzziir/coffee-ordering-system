@@ -35,6 +35,7 @@ import {
 import { clsx } from "@/lib/clsx";
 import { startStackTransition } from "@/components/stack-navigation";
 import { haptic } from "@/lib/haptics";
+import { DEMO_ONLINE_PAYMENTS, comingSoonPayments, customerPayments } from "@/lib/payments";
 
 const GUEST_KEY = "craffe.guest";
 const STAMP_KEY = "craffe.stamps";
@@ -92,7 +93,7 @@ export default function CheckoutPage() {
   const [tableNumber, setTableNumber] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [method, setMethod] = useState<PaymentMethod>("gcash");
+  const [method, setMethod] = useState<PaymentMethod>("cash");
   const [phase, setPhase] = useState<"idle" | "paying" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -221,7 +222,8 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (!branch) return;
     if (!branch.channels.includes(channel)) setChannel(branch.channels[0]);
-    if (!branch.payments.includes(method)) setMethod(branch.payments[0]);
+    const payments = customerPayments(branch);
+    if (!payments.includes(method)) setMethod(payments[0]);
   }, [branch, channel, method]);
 
   // Bounce to menu if the bag is empty (e.g. refresh after clearing). Not while
@@ -327,6 +329,7 @@ export default function CheckoutPage() {
   }
 
   const open = isOpen(branch);
+  const soon = comingSoonPayments(branch);
 
   return (
     <div className="flex min-h-[100dvh] flex-col">
@@ -419,7 +422,7 @@ export default function CheckoutPage() {
         {/* Payment — only what this branch can actually take */}
         <h2 className="mt-8 text-[15px] font-semibold text-ink">Payment</h2>
         <div className="mt-3 flex flex-col gap-2">
-          {branch.payments.map((p) => {
+          {customerPayments(branch).map((p) => {
             const copy = paymentCopy(p, branch);
             const Icon = copy.icon;
             return (
@@ -433,11 +436,26 @@ export default function CheckoutPage() {
               />
             );
           })}
+          {soon.length > 0 && (
+            <div className="flex items-center gap-3 rounded-[var(--radius-sm)] border border-dashed border-line-strong px-4 py-3 text-left">
+              <DeviceMobileIcon size={20} weight="fill" className="text-ink-faint" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold text-ink-soft">
+                  {joinOr(soon.map((p) => paymentCopy(p, branch).title))}
+                </span>
+                <span className="block text-[12.5px] text-ink-faint">
+                  Coming soon. Pay at the {branch.pickupNoun} for now.
+                </span>
+              </span>
+            </div>
+          )}
         </div>
-        <p className="mt-3 text-[12.5px] leading-relaxed text-ink-faint">
-          Demo mode: no real charge is made. This is where GCash, Maya and card
-          payments connect in the live version.
-        </p>
+        {DEMO_ONLINE_PAYMENTS && (
+          <p className="mt-3 text-[12.5px] leading-relaxed text-ink-faint">
+            Demo mode: no real charge is made. This is where GCash, Maya and card
+            payments connect in the live version.
+          </p>
+        )}
 
         {/* Summary */}
         <h2 className="mt-8 text-[15px] font-semibold text-ink">Order summary</h2>
@@ -823,4 +841,10 @@ function Field({
       {children}
     </div>
   );
+}
+
+/** "GCash", "GCash or Maya", "GCash, Maya or card". */
+function joinOr(words: string[]): string {
+  if (words.length <= 1) return words.join("");
+  return `${words.slice(0, -1).join(", ")} or ${words[words.length - 1]}`;
 }
