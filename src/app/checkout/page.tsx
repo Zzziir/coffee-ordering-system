@@ -15,6 +15,7 @@ import {
   GiftIcon,
   MinusIcon,
   PlusIcon,
+  CaretUpIcon,
 } from "@phosphor-icons/react";
 import { SiteNav } from "@/components/site-nav";
 import { BranchGate } from "@/components/branch-picker";
@@ -330,6 +331,7 @@ export default function CheckoutPage() {
 
   const open = isOpen(branch);
   const soon = comingSoonPayments(branch);
+  const itemNames = [...new Set(lines.map((line) => line.name))].join(", ");
 
   return (
     <div className="flex min-h-[100dvh] flex-col">
@@ -353,6 +355,57 @@ export default function CheckoutPage() {
             </p>
           </div>
         )}
+
+        {/* Summary first: what you're paying for sits above how you pay. */}
+        <section id="order-summary" className="mb-8 scroll-mt-24">
+          <h2 className="text-[15px] font-semibold text-ink">Order summary</h2>
+          <ul className="mt-3 flex flex-col gap-2.5">
+            {lines.map((line) => (
+              <li key={line.id} className="flex justify-between gap-4 text-[14.5px]">
+                <span className="min-w-0 text-ink">
+                  <span className="font-medium">{line.qty}×</span> {line.name}
+                  {describeLine(line) && (
+                    <span className="block text-[12.5px] text-ink-faint">
+                      {describeLine(line)}
+                    </span>
+                  )}
+                </span>
+                <span className="shrink-0 tabular-nums text-ink-soft">
+                  {peso(lineTotal(line))}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          {canRedeem && (
+            <RewardPicker
+              free={reward.free}
+              used={usedUnits}
+              on={useReward}
+              onToggle={toggleReward}
+              drinkLines={drinkLines}
+              alloc={alloc}
+              onSetUnit={setUnit}
+            />
+          )}
+
+          {discount > 0 && (
+            <dl className="mt-4 flex flex-col gap-1.5 border-t border-line pt-3 text-[14.5px]">
+              <div className="flex justify-between text-ink-soft">
+                <dt>Subtotal</dt>
+                <dd className="tabular-nums">{peso(subtotal)}</dd>
+              </div>
+              <div className="flex justify-between text-coffee">
+                <dt>Free drink reward</dt>
+                <dd className="tabular-nums">-{peso(discount)}</dd>
+              </div>
+              <div className="flex justify-between pt-0.5 text-[15.5px] font-semibold text-ink">
+                <dt>Total</dt>
+                <dd className="tabular-nums">{peso(payable)}</dd>
+              </div>
+            </dl>
+          )}
+        </section>
 
         {/* Channel — only what this branch actually runs */}
         <h2 className="text-[15px] font-semibold text-ink">How are you taking it?</h2>
@@ -457,55 +510,6 @@ export default function CheckoutPage() {
           </p>
         )}
 
-        {/* Summary */}
-        <h2 className="mt-8 text-[15px] font-semibold text-ink">Order summary</h2>
-        <ul className="mt-3 flex flex-col gap-2.5">
-          {lines.map((line) => (
-            <li key={line.id} className="flex justify-between gap-4 text-[14.5px]">
-              <span className="min-w-0 text-ink">
-                <span className="font-medium">{line.qty}×</span> {line.name}
-                {describeLine(line) && (
-                  <span className="block text-[12.5px] text-ink-faint">
-                    {describeLine(line)}
-                  </span>
-                )}
-              </span>
-              <span className="shrink-0 tabular-nums text-ink-soft">
-                {peso(lineTotal(line))}
-              </span>
-            </li>
-          ))}
-        </ul>
-
-        {canRedeem && (
-          <RewardPicker
-            free={reward.free}
-            used={usedUnits}
-            on={useReward}
-            onToggle={toggleReward}
-            drinkLines={drinkLines}
-            alloc={alloc}
-            onSetUnit={setUnit}
-          />
-        )}
-
-        {discount > 0 && (
-          <dl className="mt-4 flex flex-col gap-1.5 border-t border-line pt-3 text-[14.5px]">
-            <div className="flex justify-between text-ink-soft">
-              <dt>Subtotal</dt>
-              <dd className="tabular-nums">{peso(subtotal)}</dd>
-            </div>
-            <div className="flex justify-between text-coffee">
-              <dt>Free drink reward</dt>
-              <dd className="tabular-nums">-{peso(discount)}</dd>
-            </div>
-            <div className="flex justify-between pt-0.5 text-[15.5px] font-semibold text-ink">
-              <dt>Total</dt>
-              <dd className="tabular-nums">{peso(payable)}</dd>
-            </div>
-          </dl>
-        )}
-
         {error && (
           <p className="mt-5 rounded-[var(--radius-sm)] bg-warn/10 px-4 py-3 text-[14px] text-warn">
             {error}
@@ -514,7 +518,17 @@ export default function CheckoutPage() {
       </main>
 
       {/* Pay bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md">
+        <a
+          href="#order-summary"
+          className="tap-dim tap-44 mx-auto mb-2 flex w-full max-w-2xl items-center gap-1.5 text-[13px] text-ink-soft"
+        >
+          <span className="shrink-0 font-semibold text-ink">
+            {count} {count === 1 ? "item" : "items"}:
+          </span>
+          <span className="min-w-0 truncate">{itemNames}</span>
+          <CaretUpIcon size={13} weight="bold" aria-hidden className="shrink-0" />
+        </a>
         <button
           onClick={pay}
           disabled={phase !== "idle"}
