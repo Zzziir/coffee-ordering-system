@@ -31,7 +31,7 @@ export function MemberRow({
 
   return (
     <tr className={clsx("quiet-hover bg-paper-raised align-middle", !active && "text-ink-faint")}>
-      <td className="px-4 py-3">
+      <th scope="row" className="px-4 py-3 text-left font-normal">
         <div className="flex items-center gap-3">
           <span
             aria-hidden
@@ -52,9 +52,11 @@ export function MemberRow({
               )}
             </p>
             <p className="truncate text-[13px] text-ink-faint">{member.email}</p>
+            {/* "Active" is the norm, so only the exception is written down. */}
+            {!active && <p className="text-[12.5px] font-medium text-ink-soft">Deactivated</p>}
           </div>
         </div>
-      </td>
+      </th>
       <td className="px-4 py-3 text-ink-soft">{ROLE_LABEL[member.role]}</td>
       <td className="px-4 py-3 text-ink-soft">
         {member.branchId === null ? (
@@ -64,12 +66,6 @@ export function MemberRow({
         ) : (
           getBranch(member.branchId).name
         )}
-      </td>
-      <td className="px-4 py-3">
-        <span className="inline-flex items-center gap-2 text-[13.5px]">
-          <span aria-hidden className={clsx("size-2 rounded-full", active ? "bg-ready" : "bg-ink-faint/60")} />
-          <span className={active ? "text-ink" : "text-ink-faint"}>{active ? "Active" : "Deactivated"}</span>
-        </span>
       </td>
       <td className="px-4 py-2.5">
         {manageable && (

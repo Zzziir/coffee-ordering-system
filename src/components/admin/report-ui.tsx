@@ -340,8 +340,25 @@ export function EmptyState({ title, children }: { title: string; children: React
   );
 }
 
+/** A column header. `scope` ties every cell below it to this heading. */
 export function Th({ children, className }: { children?: React.ReactNode; className?: string }) {
-  return <th className={clsx("px-4 py-2.5 font-semibold", className)}>{children}</th>;
+  return (
+    <th scope="col" className={clsx("px-4 py-2.5 font-semibold", className)}>
+      {children}
+    </th>
+  );
+}
+
+/**
+ * The cell that names its row (an order code, a person). As a row header, a
+ * screen reader announces it with every other cell in the row.
+ */
+export function RowHeader({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <th scope="row" className={clsx("px-4 py-3 text-left font-normal", className)}>
+      {children}
+    </th>
+  );
 }
 
 /**
@@ -349,10 +366,23 @@ export function Th({ children, className }: { children?: React.ReactNode; classN
  * absolutely placed inside (a screen-reader-only label) is clipped with the
  * table instead of widening the page on a phone.
  */
-export function TableShell({ children, minWidth }: { children: React.ReactNode; minWidth: string }) {
+export function TableShell({
+  children,
+  minWidth,
+  label,
+}: {
+  children: React.ReactNode;
+  /** The narrowest the table can get before its cells crowd. Keep it under
+   *  718px, the room a table has on a tablet held upright. */
+  minWidth: string;
+  /** Names the table for screen readers: usually the heading above it. */
+  label: string;
+}) {
   return (
-    <div className="relative overflow-x-auto rounded-[var(--radius-md)] border border-line">
-      <table className="w-full text-left text-[14px]" style={{ minWidth }}>
+    // A size container, so a table can drop a column by the room it actually
+    // has (beside a sidebar, on a tablet) rather than by the window's width.
+    <div className="@container relative overflow-x-auto rounded-[var(--radius-md)] border border-line">
+      <table aria-label={label} className="w-full text-left text-[14px]" style={{ minWidth }}>
         {children}
       </table>
     </div>

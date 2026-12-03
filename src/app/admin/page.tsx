@@ -13,6 +13,7 @@ import { STATUS_LABEL, type Order } from "@/lib/types";
 import { hrefWith, orderHref, stamp } from "@/components/admin/format";
 import {
   RowArrow,
+  RowHeader,
   RowLink,
   StatTile,
   TableShell,
@@ -120,118 +121,130 @@ export default async function AdminOverviewPage() {
         />
       </div>
 
-      {/* By branch + top sellers */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section>
-          <h2 className="text-[15px] font-semibold text-ink">Where sales came from</h2>
-          <div className="mt-3 flex flex-col gap-2.5">
-            {bySource.map(({ key, name, revenue, count, href }) => (
-              <Link
-                key={key}
-                href={href}
-                className="lift-card flex items-center gap-4 rounded-[var(--radius-md)] border border-line bg-paper-raised px-4 py-3.5"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-semibold text-ink">{name}</p>
-                  <p className="text-[12.5px] text-ink-soft">
-                    {count} {count === 1 ? "order" : "orders"}
-                  </p>
-                </div>
-                <p className="text-[16px] font-semibold tabular-nums text-ink">
-                  {peso(revenue)}
-                </p>
-                <ArrowRightIcon
-                  size={16}
-                  weight="bold"
-                  aria-hidden
-                  className="lift-arrow -ml-1 shrink-0 text-coffee"
-                />
-              </Link>
-            ))}
+      {/* Recent orders get the wide column; where sales came from and what
+          sold sit beside them, so on a laptop no row stretches the full width
+          and the totals stay next to their orders. */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <section className="lg:col-span-2">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[15px] font-semibold text-ink">
+              Recent orders
+            </h2>
+            <Link href="/admin/orders" className="tap-dim text-[14px] font-semibold text-coffee">
+              All transactions
+            </Link>
           </div>
-        </section>
-
-        <section>
-          <h2 className="text-[15px] font-semibold text-ink">Top sellers</h2>
-          {topItems.length === 0 ? (
-            <p className="mt-3 text-[14px] text-ink-soft">No sales yet.</p>
-          ) : (
-            <ol className="mt-3 flex flex-col gap-2">
-              {topItems.map((item, i) => (
-                <li key={item.name}>
-                  <Spotlight className="flex items-center gap-3 rounded-[var(--radius-md)] border border-line bg-paper-raised px-4 py-3">
-                    <span className="spot-rank grid size-7 shrink-0 place-items-center rounded-full bg-coffee-tint/70 text-[13px] font-bold text-coffee">
-                      {i + 1}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-[14.5px] font-medium text-ink">
-                      {item.name}
-                    </span>
-                    <span className="shrink-0 text-[13px] tabular-nums text-ink-soft">
-                      {item.qty} sold · {peso(item.revenue)}
-                    </span>
-                  </Spotlight>
-                </li>
-              ))}
-            </ol>
+          <div className="mt-3">
+            <TableShell minWidth="420px" label="Recent orders">
+              <thead className={tableHeadClass}>
+                <tr>
+                  <Th>Order</Th>
+                  <Th>When</Th>
+                  <Th className="text-right">Total</Th>
+                  <Th />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {orders.slice(0, 12).map((o) => {
+                  // Picked up and paid is the usual ending, so only the
+                  // exceptions get words, in the colour that asks for a look.
+                  const flags = [
+                    o.status !== "completed" ? STATUS_LABEL[o.status] : null,
+                    o.paid ? null : "Unpaid",
+                  ].filter(Boolean);
+                  return (
+                    <tr key={o.id} className={rowLinkClass}>
+                      <RowHeader>
+                        <RowLink href={orderHref(o.id, PATH)} label={`Open order ${o.code}`}>
+                          {o.code}
+                        </RowLink>
+                        <span className="block text-[12.5px] text-ink-faint">
+                          {getBranch(o.branchId).name}
+                        </span>
+                      </RowHeader>
+                      <td className="px-4 py-3 text-ink-soft">{stamp(o.createdAt)}</td>
+                      <td className="px-4 py-3 text-right">
+                        <span className="font-semibold tabular-nums text-ink">{peso(o.subtotal)}</span>
+                        {flags.length > 0 && (
+                          <span className="block text-[12.5px] font-medium text-warn">
+                            {flags.join(" · ")}
+                          </span>
+                        )}
+                      </td>
+                      <RowArrow />
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </TableShell>
+          </div>
+          {orders.length === 0 && (
+            <p className="mt-4 text-center text-[14px] text-ink-soft">
+              No orders yet.{" "}
+              <Link href="/admin/orders/new" className="tap-dim font-semibold text-coffee">
+                Log the first one
+              </Link>
+              .
+            </p>
           )}
         </section>
-      </div>
 
-      {/* Recent orders */}
-      <section>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[15px] font-semibold text-ink">Recent orders</h2>
-          <Link href="/admin/orders" className="tap-dim text-[14px] font-semibold text-coffee">
-            All transactions
-          </Link>
-        </div>
-        <div className="mt-3">
-          <TableShell minWidth="600px">
-            <thead className={tableHeadClass}>
-              <tr>
-                <Th>Code</Th>
-                <Th>Branch</Th>
-                <Th>When</Th>
-                <Th>Status</Th>
-                <Th className="text-right">Total</Th>
-                <Th />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {orders.slice(0, 12).map((o) => (
-                <tr key={o.id} className={rowLinkClass}>
-                  <td className="px-4 py-3">
-                    <RowLink href={orderHref(o.id, PATH)} label={`Open order ${o.code}`}>
-                      {o.code}
-                    </RowLink>
-                  </td>
-                  <td className="px-4 py-3 text-ink-soft">{getBranch(o.branchId).name}</td>
-                  <td className="px-4 py-3 text-ink-soft">{stamp(o.createdAt)}</td>
-                  <td className="px-4 py-3">
-                    <span className="rounded-full bg-paper-sunk px-2.5 py-1 text-[12px] font-medium text-ink-soft">
-                      {STATUS_LABEL[o.status]}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-right font-semibold tabular-nums text-ink">
-                    {peso(o.subtotal)}
-                    {!o.paid && <span className="ml-1 text-[11px] text-warn">unpaid</span>}
-                  </td>
-                  <RowArrow />
-                </tr>
+        <div className="flex flex-col gap-6">
+          <section>
+            <h2 className="text-[15px] font-semibold text-ink">Where sales came from</h2>
+            <div className="mt-3 flex flex-col gap-2.5">
+              {bySource.map(({ key, name, revenue, count, href }) => (
+                <Link
+                  key={key}
+                  href={href}
+                  className="lift-card flex items-center gap-4 rounded-[var(--radius-md)] border border-line bg-paper-raised px-4 py-3.5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px] font-semibold text-ink">{name}</p>
+                    <p className="text-[12.5px] text-ink-soft">
+                      {count} {count === 1 ? "order" : "orders"}
+                    </p>
+                  </div>
+                  <p className="text-[16px] font-semibold tabular-nums text-ink">
+                    {peso(revenue)}
+                  </p>
+                  <ArrowRightIcon
+                    size={16}
+                    weight="bold"
+                    aria-hidden
+                    className="lift-arrow -ml-1 shrink-0 text-coffee"
+                  />
+                </Link>
               ))}
-            </tbody>
-          </TableShell>
+            </div>
+          </section>
+
+          <section>
+            <h2 className="text-[15px] font-semibold text-ink">Top sellers</h2>
+            {topItems.length === 0 ? (
+              <p className="mt-3 text-[14px] text-ink-soft">No sales yet.</p>
+            ) : (
+              <ol className="mt-3 flex flex-col gap-2">
+                {topItems.map((item, i) => (
+                  <li key={item.name}>
+                    <Spotlight className="flex items-center gap-3 rounded-[var(--radius-md)] border border-line bg-paper-raised px-4 py-3">
+                      <span className="spot-rank grid size-7 shrink-0 place-items-center rounded-full bg-coffee-tint/70 text-[13px] font-bold text-coffee">
+                        {i + 1}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-[14.5px] font-medium text-ink">
+                        {item.name}
+                      </span>
+                      <span className="shrink-0 text-[13px] tabular-nums text-ink-soft">
+                        {item.qty} sold · {peso(item.revenue)}
+                      </span>
+                    </Spotlight>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
         </div>
-        {orders.length === 0 && (
-          <p className="mt-4 text-center text-[14px] text-ink-soft">
-            No orders yet.{" "}
-            <Link href="/admin/orders/new" className="tap-dim font-semibold text-coffee">
-              Log the first one
-            </Link>
-            .
-          </p>
-        )}
-      </section>
+      </div>
     </div>
   );
 }

@@ -86,13 +86,12 @@ export default async function AdminTeamPage({
           Add a barista and they can sign in to this branch&apos;s board straight away.
         </EmptyState>
       ) : (
-        <TableShell minWidth="820px">
+        <TableShell minWidth="560px" label="Team">
           <thead className={tableHeadClass}>
             <tr>
               <Th>Name</Th>
               <Th>Role</Th>
               <Th>Branch</Th>
-              <Th>Status</Th>
               <Th className="text-right">
                 <span className="sr-only">Actions</span>
               </Th>

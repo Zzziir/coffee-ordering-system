@@ -33,6 +33,7 @@ import {
   EmptyState,
   Panel,
   RowArrow,
+  RowHeader,
   RowLink,
   StatTile,
   TableShell,
@@ -287,7 +288,7 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
               All {orders.length.toLocaleString("en-PH")}
             </Link>
           </div>
-          <TableShell minWidth="520px">
+          <TableShell minWidth="520px" label="Latest sales">
             <thead className={tableHeadClass}>
               <tr>
                 <Th>Code</Th>
@@ -301,11 +302,11 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
             <tbody className="divide-y divide-line">
               {orders.slice(0, RECENT_SALES).map((o) => (
                 <tr key={o.id} className={rowLinkClass}>
-                  <td className="px-4 py-3">
+                  <RowHeader>
                     <RowLink href={orderHref(o.id, `/admin/events/${event.id}`)} label={`Open order ${o.code}`}>
                       {o.code}
                     </RowLink>
-                  </td>
+                  </RowHeader>
                   <td className="px-4 py-3 text-ink-soft">{stamp(o.createdAt)}</td>
                   <td className="max-w-[16rem] truncate px-4 py-3 text-ink-soft">
                     {o.items.map((l) => `${l.qty}× ${l.name}`).join(", ")}

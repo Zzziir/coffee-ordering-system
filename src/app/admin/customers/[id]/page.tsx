@@ -26,6 +26,7 @@ import {
   Pagination,
   Panel,
   RowArrow,
+  RowHeader,
   RowLink,
   StatTile,
   TableShell,
@@ -208,14 +209,13 @@ export default async function AdminCustomerPage({
             This customer has an account but hasn&apos;t placed an order while signed in.
           </EmptyState>
         ) : (
-          <TableShell minWidth="720px">
+          <TableShell minWidth="620px" label="Order history">
             <thead className={tableHeadClass}>
               <tr>
                 <Th>Code</Th>
                 <Th>When</Th>
                 <Th>Items</Th>
                 <Th>Where</Th>
-                <Th>Paid by</Th>
                 <Th className="text-right">Total</Th>
                 <Th />
               </tr>
@@ -223,11 +223,11 @@ export default async function AdminCustomerPage({
             <tbody className="divide-y divide-line">
               {history.rows.map((o) => (
                 <tr key={o.id} className={rowLinkClass}>
-                  <td className="px-4 py-3">
+                  <RowHeader>
                     <RowLink href={orderHref(o.id, here)} label={`Open order ${o.code}`}>
                       {o.code}
                     </RowLink>
-                  </td>
+                  </RowHeader>
                   <td className="whitespace-nowrap px-4 py-3 text-ink-soft">{stamp(o.createdAt)}</td>
                   <td className="max-w-[16rem] truncate px-4 py-3 text-ink-soft">
                     {o.items.map((l) => `${l.qty}× ${l.name}`).join(", ")}
@@ -235,9 +235,11 @@ export default async function AdminCustomerPage({
                   <td className="px-4 py-3 text-ink-soft">
                     {(o.eventId && eventName.get(o.eventId)) || getBranch(o.branchId).name}
                   </td>
-                  <td className="px-4 py-3 text-ink-soft">{PAYMENT_LABEL[o.paymentMethod]}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums text-ink">
                     {peso(o.subtotal)}
+                    <span className="block text-[12.5px] font-normal text-ink-faint">
+                      {PAYMENT_LABEL[o.paymentMethod]}
+                    </span>
                     {o.status !== "completed" && (
                       <span className="block text-[12px] font-normal text-ink-faint">
                         {STATUS_LABEL[o.status]}

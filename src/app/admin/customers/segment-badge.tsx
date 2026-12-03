@@ -1,25 +1,24 @@
 import { SEGMENT_HINT, SEGMENT_LABEL, type Segment } from "@/lib/crm";
-import { clsx } from "@/lib/clsx";
 
-// Three tones, not six: thriving, needs attention, and neutral. The label
-// carries the exact segment, so colour only has to say which way to lean.
-const TONE: Record<Segment, string> = {
-  loyal: "bg-ready-tint text-ready",
-  repeat: "bg-ready-tint text-ready",
-  new: "bg-coffee-tint text-coffee-deep",
-  "at-risk": "bg-warn/15 text-warn",
-  lapsed: "bg-warn/15 text-warn",
-  "no-orders": "bg-paper-sunk text-ink-soft",
-};
+/**
+ * Only the standings worth a call get colour: "At risk" and "Lapsed". The rest
+ * are the usual state of things and read as plain text, so the two that need
+ * the owner stand out down the column.
+ */
+const NEEDS_ATTENTION = new Set<Segment>(["at-risk", "lapsed"]);
 
 export function SegmentBadge({ segment }: { segment: Segment }) {
+  if (!NEEDS_ATTENTION.has(segment)) {
+    return (
+      <span title={SEGMENT_HINT[segment]} className="whitespace-nowrap text-[13.5px] text-ink-soft">
+        {SEGMENT_LABEL[segment]}
+      </span>
+    );
+  }
   return (
     <span
       title={SEGMENT_HINT[segment]}
-      className={clsx(
-        "inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-semibold",
-        TONE[segment],
-      )}
+      className="inline-block whitespace-nowrap rounded-full bg-warn/15 px-2.5 py-1 text-[12px] font-semibold text-warn"
     >
       {SEGMENT_LABEL[segment]}
     </span>

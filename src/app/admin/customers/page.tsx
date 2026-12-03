@@ -27,6 +27,7 @@ import {
   Pagination,
   Panel,
   RowArrow,
+  RowHeader,
   RowLink,
   SearchField,
   StatTile,
@@ -206,42 +207,45 @@ export default async function AdminCustomersPage({
               )}
           </EmptyState>
         ) : (
-          <TableShell minWidth="860px">
+          <TableShell minWidth="620px" label="Customers">
             <thead className={tableHeadClass}>
               <tr>
                 <Th>Customer</Th>
                 <Th>Standing</Th>
-                <Th className="text-right">Orders</Th>
                 <Th className="text-right">Spend</Th>
-                <Th className="text-right">Avg order</Th>
+                <Th className="text-right">Orders</Th>
                 <Th>Last order</Th>
-                <Th>Usually orders</Th>
+                {/* The first column to go when the table is short of room. */}
+                <Th className="hidden @3xl:table-cell">Usually orders</Th>
                 <Th />
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {page.rows.map((c) => (
                 <tr key={c.id} className={rowLinkClass}>
-                  <td className="px-4 py-3">
+                  <RowHeader>
                     <RowLink href={`${PATH}/${c.id}`} label={`Open ${c.firstName} ${c.lastName}`}>
                       {c.firstName} {c.lastName}
                     </RowLink>
                     <span className="block text-[12.5px] text-ink-faint">{c.email}</span>
-                  </td>
+                  </RowHeader>
                   <td className="px-4 py-3">
                     <SegmentBadge segment={c.segment} />
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-ink">{c.orders}</td>
                   <td className="px-4 py-3 text-right font-semibold tabular-nums text-ink">
                     {peso(c.spend)}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-ink-soft">
-                    {c.orders ? peso(c.aov) : ""}
+                  {/* Count and average are one fact; sort by count from "Sort by". */}
+                  <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-ink">
+                    {c.orders}
+                    {c.orders > 0 && (
+                      <span className="block text-[12.5px] text-ink-faint">{peso(c.aov)} avg</span>
+                    )}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-ink-soft">
                     {c.lastOrderAt ? ago(c.lastOrderAt, now) : "Never"}
                   </td>
-                  <td className="max-w-[14rem] px-4 py-3 text-ink-soft">
+                  <td className="hidden max-w-[14rem] px-4 py-3 text-ink-soft @3xl:table-cell">
                     <span className="block truncate">{c.favoriteItem ?? ""}</span>
                     {c.homeBranch && (
                       <span className="block text-[12.5px] text-ink-faint">

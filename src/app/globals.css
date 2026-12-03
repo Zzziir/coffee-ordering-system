@@ -593,6 +593,16 @@ html:has(dialog:modal) {
   }
 }
 
+/* A touch screen has no hover, so the arrow that says "this opens" is always
+   there, quietly, instead of never appearing. */
+@media (hover: none) {
+  .row-link-arrow,
+  .lift-arrow {
+    opacity: 0.6;
+    transform: none;
+  }
+}
+
 /* A row or card that holds controls but opens nothing (menu items, team
    members, inquiries): it only warms under the pointer, to show which one the
    controls belong to. No lift, because there is nowhere to go. */

@@ -1,18 +1,20 @@
 import Link from "next/link";
+import { XIcon } from "@phosphor-icons/react/dist/ssr";
 import { listOrders } from "@/lib/admin-orders";
 import { RANGE_KEYS, RANGE_LABEL, isRangeKey, resolveRange, summarize, type RangeKey } from "@/lib/analytics";
 import { BRANCH_LIST, getBranch, isBranchId } from "@/lib/branches";
 import { peso } from "@/lib/menu";
 import { listEvents } from "@/lib/sales-events";
 import { paginate } from "@/lib/paginate";
-import { PAYMENT_LABEL, STATUS_LABEL, type PaymentMethod } from "@/lib/types";
-import { FilterSelect } from "@/components/admin/filter-select";
+import { PAYMENT_LABEL, STATUS_LABEL, type BranchId, type PaymentMethod } from "@/lib/types";
+import { MoreFilters } from "@/components/admin/more-filters";
 import { hrefWith, orderHref, plural, stamp } from "@/components/admin/format";
 import {
   EmptyState,
   FilterPills,
   Pagination,
   RowArrow,
+  RowHeader,
   RowLink,
   SearchField,
   StickyHeader,
@@ -21,7 +23,6 @@ import {
   rowLinkClass,
   tableHeadClass,
 } from "@/components/admin/report-ui";
-import { EventSelect } from "./event-select";
 
 export const dynamic = "force-dynamic";
 
@@ -84,9 +85,32 @@ export default async function AdminTransactionsPage({
   };
   const filtered = Boolean(query.event || query.branch || query.pay || query.q);
   const page = paginate(orders, params.page, PAGE_SIZE);
-  const eventOptions = events.map((e) => ({ id: e.id, name: e.name }));
   // Where an opened order's back link returns: this exact view.
   const here = hrefWith(PATH, query, { page: page.page > 1 ? String(page.page) : undefined });
+
+  // The less-used filters live behind one button; what's on shows as chips.
+  const soldAtOptions = [
+    { value: "", label: "Anywhere" },
+    { value: STORE_ONLY, label: "Stores only" },
+    ...events.map((e) => ({ value: e.id, label: e.name })),
+  ];
+  const branchOptions = [
+    { value: "", label: "All" },
+    ...BRANCH_LIST.map((b) => ({ value: b.id, label: b.name })),
+  ];
+  const payOptions = [
+    { value: "", label: "Any" },
+    ...PAYMENT_METHODS.map((m) => ({ value: m, label: PAYMENT_LABEL[m] })),
+  ];
+  const chips = [
+    query.event && {
+      key: "event",
+      label: storeOnly ? "Stores only" : (event?.name ?? "Event"),
+    },
+    query.branch && { key: "branch", label: getBranch(query.branch as BranchId).name },
+    query.pay && { key: "pay", label: `Paid by ${PAYMENT_LABEL[query.pay as PaymentMethod]}` },
+  ].filter((chip): chip is { key: string; label: string } => Boolean(chip));
+  const eventName = new Map(events.map((e) => [e.id, e.name]));
 
   return (
     <div className="flex flex-col gap-6">
@@ -116,48 +140,55 @@ export default async function AdminTransactionsPage({
                 active: key === rangeKey,
               }))}
             />
-            <FilterSelect
-              label="Sold at"
-              name="event"
-              value={query.event ?? ""}
-              path={PATH}
-              query={query}
-              options={[
-                { value: "", label: "Anywhere" },
-                { value: STORE_ONLY, label: "Stores only" },
-                ...events.map((e) => ({ value: e.id, label: e.name })),
-              ]}
-            />
-            <FilterSelect
-              label="Branch"
-              name="branch"
-              value={query.branch ?? ""}
-              path={PATH}
-              query={query}
-              options={[
-                { value: "", label: "All" },
-                ...BRANCH_LIST.map((b) => ({ value: b.id, label: b.name })),
-              ]}
-            />
-            <FilterSelect
-              label="Paid by"
-              name="pay"
-              value={query.pay ?? ""}
-              path={PATH}
-              query={query}
-              options={[
-                { value: "", label: "Any" },
-                ...PAYMENT_METHODS.map((m) => ({ value: m, label: PAYMENT_LABEL[m] })),
-              ]}
-            />
             <SearchField
               path={PATH}
               value={params.q ?? ""}
               label="Search orders by code or customer"
-              placeholder="Code or customer"
+              placeholder="Code or name"
               keep={{ ...query, q: undefined }}
               clearHref={hrefWith(PATH, query, { q: undefined })}
             />
+            <MoreFilters
+              activeCount={chips.length}
+              filters={[
+                {
+                  label: "Sold at",
+                  name: "event",
+                  value: query.event ?? "",
+                  path: PATH,
+                  query,
+                  options: soldAtOptions,
+                },
+                {
+                  label: "Branch",
+                  name: "branch",
+                  value: query.branch ?? "",
+                  path: PATH,
+                  query,
+                  options: branchOptions,
+                },
+                {
+                  label: "Paid by",
+                  name: "pay",
+                  value: query.pay ?? "",
+                  path: PATH,
+                  query,
+                  options: payOptions,
+                },
+              ]}
+            />
+            {chips.map((chip) => (
+              <Link
+                key={chip.key}
+                href={hrefWith(PATH, query, { [chip.key]: undefined })}
+                scroll={false}
+                aria-label={`Remove filter ${chip.label}`}
+                className="pressable tap-44 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-coffee-tint px-3 text-[13px] font-medium text-coffee-deep"
+              >
+                {chip.label}
+                <XIcon size={12} weight="bold" aria-hidden />
+              </Link>
+            ))}
             {filtered && (
               <Link
                 href={hrefWith(PATH, { range: params.range }, {})}
@@ -192,14 +223,12 @@ export default async function AdminTransactionsPage({
         </EmptyState>
       ) : (
         <div id="orders" className="flex scroll-mt-[calc(var(--admin-header-h)+4.5rem)] flex-col gap-6">
-          <TableShell minWidth="900px">
+          <TableShell minWidth="640px" label="Transactions">
             <thead className={tableHeadClass}>
               <tr>
-                <Th>Code</Th>
+                <Th>Order</Th>
                 <Th>When</Th>
                 <Th>Customer</Th>
-                <Th>Items</Th>
-                <Th>Paid by</Th>
                 <Th className="text-right">Total</Th>
                 <Th>Sold at</Th>
                 <Th />
@@ -208,14 +237,15 @@ export default async function AdminTransactionsPage({
             <tbody className="divide-y divide-line">
               {page.rows.map((o) => (
                 <tr key={o.id} className={`${rowLinkClass} align-middle`}>
-                  <td className="px-4 py-3">
+                  <RowHeader>
                     <RowLink href={orderHref(o.id, here)} label={`Open order ${o.code}`}>
                       {o.code}
                     </RowLink>
-                    <span className="block text-[12px] text-ink-faint">{getBranch(o.branchId).name}</span>
-                  </td>
+                    <span className="block text-[12.5px] text-ink-faint">{getBranch(o.branchId).name}</span>
+                  </RowHeader>
                   <td className="whitespace-nowrap px-4 py-3 text-ink-soft">{stamp(o.createdAt)}</td>
-                  <td className="px-4 py-3 text-ink-soft">
+                  {/* Who, then what they had: two halves of one fact. */}
+                  <td className="max-w-[16rem] px-4 py-3 text-ink-soft">
                     {o.customerId ? (
                       <Link
                         href={`/admin/customers/${o.customerId}`}
@@ -224,31 +254,28 @@ export default async function AdminTransactionsPage({
                         {o.customerName}
                       </Link>
                     ) : (
-                      o.customerName
+                      <span className="text-ink">{o.customerName}</span>
                     )}
+                    <span className="block truncate text-[12.5px] text-ink-faint">
+                      {o.items.map((l) => `${l.qty}× ${l.name}`).join(", ")}
+                    </span>
                   </td>
-                  <td className="max-w-[15rem] truncate px-4 py-3 text-ink-soft">
-                    {o.items.map((l) => `${l.qty}× ${l.name}`).join(", ")}
-                  </td>
-                  <td className="px-4 py-3 text-ink-soft">{PAYMENT_LABEL[o.paymentMethod]}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums text-ink">
-                    {peso(o.subtotal)}
-                    {!o.paid && <span className="ml-1 text-[11px] font-medium text-warn">unpaid</span>}
-                    {o.status !== "completed" && (
-                      <span className="block text-[12px] font-normal text-ink-faint">
-                        {STATUS_LABEL[o.status]}
+                  <td className="whitespace-nowrap px-4 py-3 text-right">
+                    <span className="font-semibold tabular-nums text-ink">{peso(o.subtotal)}</span>
+                    <span className="block text-[12.5px] text-ink-faint">
+                      {PAYMENT_LABEL[o.paymentMethod]}
+                    </span>
+                    {(!o.paid || o.status !== "completed") && (
+                      <span className="block text-[12.5px] font-medium text-warn">
+                        {[o.status !== "completed" && STATUS_LABEL[o.status], !o.paid && "Unpaid"]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-2">
-                    <div className="row-above">
-                      <EventSelect
-                      orderId={o.id}
-                      orderCode={o.code}
-                      eventId={o.eventId}
-                        events={eventOptions}
-                      />
-                    </div>
+                  {/* Read-only here; it's changed on the order's own page. */}
+                  <td className="px-4 py-3 text-ink-soft">
+                    {o.eventId ? eventName.get(o.eventId) : ""}
                   </td>
                   <RowArrow />
                 </tr>

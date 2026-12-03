@@ -5,6 +5,7 @@ import { ArrowCounterClockwiseIcon, KeyIcon, ProhibitIcon } from "@phosphor-icon
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Select } from "@/components/select";
 import { useToast } from "@/components/toast";
+import { RowMenu } from "@/components/admin/row-menu";
 import { BRANCH_LIST, getBranch } from "@/lib/branches";
 import { MIN_PASSWORD_LENGTH } from "@/lib/team-rules";
 import type { BranchId } from "@/lib/types";
@@ -124,27 +125,28 @@ export function MemberActions({
 
   return (
     <div className="flex items-center justify-end gap-1">
+      {/* Both are rare, so they wait in the row's menu rather than sitting on
+          every row. Deactivate goes last and keeps its warning colour for the
+          menu item and the confirmation, which names the person. */}
       {active ? (
-        <>
-          <button
-            type="button"
-            onClick={openPassword}
-            disabled={pending}
-            className={`${actionButton} text-ink-soft hover:bg-paper-sunk hover:text-ink`}
-          >
-            <KeyIcon size={16} weight="bold" aria-hidden />
-            Reset password
-          </button>
-          <button
-            type="button"
-            onClick={() => setDialog("deactivate")}
-            disabled={pending}
-            className={`${actionButton} text-warn hover:bg-warn/10`}
-          >
-            <ProhibitIcon size={16} weight="bold" aria-hidden />
-            Deactivate
-          </button>
-        </>
+        <RowMenu
+          label={`Actions for ${name}`}
+          items={[
+            {
+              label: "Reset password",
+              icon: <KeyIcon size={16} weight="bold" aria-hidden />,
+              onSelect: openPassword,
+              disabled: pending,
+            },
+            {
+              label: `Deactivate ${name}`,
+              icon: <ProhibitIcon size={16} weight="bold" aria-hidden />,
+              onSelect: () => setDialog("deactivate"),
+              danger: true,
+              disabled: pending,
+            },
+          ]}
+        />
       ) : (
         <button
           type="button"
