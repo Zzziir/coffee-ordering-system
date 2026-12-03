@@ -909,3 +909,35 @@ html:has(dialog:modal) {
     transition-delay: 0.001ms !important;
   }
 }
+
+/*
+  Loading skeletons (loading.tsx files). A block the shape of what's coming,
+  with a slow sheen so it reads as working rather than empty. Still under
+  reduced motion.
+*/
+.skeleton {
+  border-radius: var(--radius-xs);
+  background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--color-paper-raised) 70%, transparent) 50%,
+      transparent 100%
+    )
+    var(--color-paper-sunk);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: skeleton-sheen 1.4s linear infinite;
+}
+@keyframes skeleton-sheen {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
