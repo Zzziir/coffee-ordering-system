@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr";
 import { Wordmark } from "@/components/brand";
 import { ViewSwitch } from "@/components/view-switch";
 import { AnimatedThemeToggler } from "@/components/animated-theme-toggler";
@@ -49,6 +50,16 @@ export default async function AdminLayout({
             </span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* The one thing you come here to do, not a place: a button, in
+                the same spot at every width. */}
+            <Link
+              href="/admin/orders/new"
+              aria-label="Log order"
+              className="pressable tap-44 inline-flex h-10 items-center gap-1.5 rounded-full bg-coffee px-3 text-[14px] font-semibold text-paper-raised sm:px-4"
+            >
+              <PlusIcon size={16} weight="bold" aria-hidden />
+              <span className="hidden sm:inline">Log order</span>
+            </Link>
             <ViewSwitch current="admin" staffHref={landingPath(staff)} />
             <AnimatedThemeToggler />
             <SignOutButton name={staff.name} />
