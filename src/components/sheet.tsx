@@ -129,6 +129,9 @@ export function Sheet({
       return;
     }
     dialog.showModal();
+    // showModal focuses the first control, which can read as already chosen.
+    // A sheet can name a calmer starting point (its heading) instead.
+    dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     const from = reduced()
       ? { opacity: 0 }
       : slides()

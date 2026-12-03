@@ -40,7 +40,7 @@ function BranchOptions({
             <button
               onClick={() => onPick(branch.id)}
               className={clsx(
-                "pressable flex w-full items-center gap-3 rounded-[var(--radius-md)] border p-4 text-left transition-colors duration-150",
+                "pressable flex w-full items-center gap-3 rounded-[var(--radius-md)] border p-4 text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
                 active ? "border-coffee bg-coffee-tint/60" : "border-line bg-paper-raised",
               )}
             >
@@ -104,7 +104,14 @@ export function BranchGate() {
       <span className="grid size-11 place-items-center rounded-full bg-coffee-tint text-coffee">
         <StorefrontIcon size={22} weight="fill" />
       </span>
-      <h2 id="branch-gate-title" className="mt-4 text-[20px] font-bold tracking-tight text-ink">
+      {/* Opening focus lands here, not on the first branch, so nothing looks
+          picked before the customer picks it. */}
+      <h2
+        id="branch-gate-title"
+        tabIndex={-1}
+        data-autofocus
+        className="mt-4 text-[20px] font-bold tracking-tight text-ink outline-none"
+      >
         Which Craffé today?
       </h2>
       <p className="mt-1 text-[14.5px] leading-relaxed text-ink-soft">
