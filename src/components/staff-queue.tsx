@@ -9,6 +9,7 @@ import {
   ArrowRightIcon,
   CheckIcon,
   BellRingingIcon,
+  MoneyIcon,
 } from "@phosphor-icons/react";
 import type { BranchId, Order, OrderStatus } from "@/lib/types";
 import { useOrderStream } from "./use-order-stream";
@@ -43,6 +44,31 @@ export function StaffQueue({ branchId, initial }: { branchId: BranchId; initial:
     return () => clearInterval(t);
   }, []);
 
+  // Put a picked-up ticket back on the board as ready for pickup.
+  const undoPickup = useCallback(
+    async (order: Order) => {
+      const { id } = order;
+      setOrders((prev) => ({ ...prev, [id]: { ...order, status: "ready" } }));
+      const ok = await fetch(`/api/orders/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "ready" }),
+      }).then(
+        (res) => res.ok,
+        () => false,
+      );
+      if (!ok) {
+        setOrders((prev) => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+        toast.error(`Couldn't bring back ${order.code}. It's still marked picked up.`);
+      }
+    },
+    [toast],
+  );
+
   const advance = useCallback(
     async (order: Order, status: OrderStatus) => {
       const { id } = order;
@@ -73,12 +99,19 @@ export function StaffQueue({ branchId, initial }: { branchId: BranchId; initial:
         return;
       }
       haptic("confirm");
-      // A finished ticket leaves the board, so say where it went. The earlier
-      // steps stay on screen and speak for themselves.
-      if (status === "completed") toast.success(`${order.code} picked up.`);
+      // A finished ticket leaves the board, so say where it went, and let a
+      // mis-tap be taken back. Only for orders that were already paid: handing
+      // over a cash order records the cash, and its confirm step is the guard.
+      if (status === "completed") {
+        toast.success(
+          `${order.code} picked up.`,
+          order.paid ? { label: "Undo", onClick: () => undoPickup(order) } : undefined,
+        );
+      }
     },
-    [toast],
+    [toast, undoPickup],
   );
+
 
   // Handing over a cash order records it as paid, so check the cash is in hand.
   const request = useCallback(
@@ -273,21 +306,30 @@ function OrderCard({
         ))}
       </ul>
 
-      <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
-        <span className="text-[13px] font-medium text-ink-soft">
-          {order.paid ? "Paid" : "Unpaid"} · {peso(order.subtotal)}
-        </span>
-        <button
-          onClick={() => onAdvance(order, next.status)}
-          className={clsx(
-            "queue-action tap-44 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-semibold text-paper",
-            next.bg,
-          )}
-        >
-          {next.label}
-          <span className="queue-action-icon inline-flex">{next.icon}</span>
-        </button>
+      {/* Paid is the norm, so it's just the amount. Unpaid is the one that
+          needs the barista: say the job, in the colour that means "you". */}
+      <div className="mt-3 flex min-h-8 items-center border-t border-line pt-3">
+        {order.paid ? (
+          <span className="text-[13px] font-medium tabular-nums text-ink-soft">
+            {peso(order.subtotal)}
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-warn/15 px-2.5 py-1 text-[13px] font-semibold text-warn">
+            <MoneyIcon size={15} weight="fill" aria-hidden />
+            Collect {peso(order.subtotal)} cash
+          </span>
+        )}
       </div>
+      <button
+        onClick={() => onAdvance(order, next.status)}
+        className={clsx(
+          "queue-action mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-paper",
+          next.bg,
+        )}
+      >
+        {next.label}
+        <span className="queue-action-icon inline-flex">{next.icon}</span>
+      </button>
     </motion.div>
   );
 }

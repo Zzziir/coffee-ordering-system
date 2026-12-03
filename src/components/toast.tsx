@@ -7,19 +7,23 @@ import { CheckCircleIcon, WarningCircleIcon, XIcon } from "@phosphor-icons/react
 /**
  * Short confirmations that an action went through, or didn't. They sit at the
  * bottom of the dashboard, out of the way of the work, and leave on their own:
- * a toast never holds anything the user has to act on. Errors stay longer and
- * are announced assertively; successes are announced politely.
+ * a toast never holds anything the user has to act on. The one exception is
+ * an optional take-back ("Undo") for an action that just went through; it
+ * keeps the toast up a little longer. Errors stay longer and are announced
+ * assertively; successes are announced politely.
  */
 
 type Tone = "success" | "error";
-type Toast = { id: number; tone: Tone; message: string };
+type ToastAction = { label: string; onClick: () => void };
+type Toast = { id: number; tone: Tone; message: string; action?: ToastAction };
 
 type ToastApi = {
-  success: (message: string) => void;
+  success: (message: string, action?: ToastAction) => void;
   error: (message: string) => void;
 };
 
 const SUCCESS_MS = 4000;
+const ACTION_MS = 6000;
 const ERROR_MS = 7000;
 // Older toasts drop off so a burst of actions never stacks up the screen.
 const MAX_VISIBLE = 3;
@@ -42,17 +46,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const show = useCallback(
-    (tone: Tone, message: string) => {
+    (tone: Tone, message: string, action?: ToastAction) => {
       const id = nextId.current++;
-      setToasts((current) => [...current, { id, tone, message }].slice(-MAX_VISIBLE));
-      setTimeout(() => dismiss(id), tone === "error" ? ERROR_MS : SUCCESS_MS);
+      setToasts((current) => [...current, { id, tone, message, action }].slice(-MAX_VISIBLE));
+      const ms = tone === "error" ? ERROR_MS : action ? ACTION_MS : SUCCESS_MS;
+      setTimeout(() => dismiss(id), ms);
     },
     [dismiss],
   );
 
   const api = useMemo<ToastApi>(
     () => ({
-      success: (message) => show("success", message),
+      success: (message, action) => show("success", message, action),
       error: (message) => show("error", message),
     }),
     [show],
@@ -85,6 +90,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 {toast.tone === "error" && <span className="sr-only">Error: </span>}
                 {toast.message}
               </p>
+              {toast.action && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    dismiss(toast.id);
+                    toast.action?.onClick();
+                  }}
+                  className="pressable tap-44 shrink-0 rounded-full px-3 py-1 text-[14px] font-semibold text-coffee-tint hover:text-paper"
+                >
+                  {toast.action.label}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
