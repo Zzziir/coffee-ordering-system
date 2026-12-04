@@ -223,14 +223,13 @@ export default async function AdminTransactionsPage({
         </EmptyState>
       ) : (
         <div id="orders" className="flex scroll-mt-[calc(var(--admin-header-h)+4.5rem)] flex-col gap-6">
-          <TableShell minWidth="640px" label="Transactions">
+          <TableShell minWidth="560px" label="Transactions">
             <thead className={tableHeadClass}>
               <tr>
                 <Th>Order</Th>
                 <Th>When</Th>
                 <Th>Customer</Th>
                 <Th className="text-right">Total</Th>
-                <Th>Sold at</Th>
                 <Th />
               </tr>
             </thead>
@@ -241,7 +240,15 @@ export default async function AdminTransactionsPage({
                     <RowLink href={orderHref(o.id, here)} label={`Open order ${o.code}`}>
                       {o.code}
                     </RowLink>
-                    <span className="block text-[12.5px] text-ink-faint">{getBranch(o.branchId).name}</span>
+                    <span className="block text-[12.5px] text-ink-faint">
+                      {getBranch(o.branchId).name}
+                      {/* Store sales are the norm; only a bazaar sale is tagged. */}
+                      {o.eventId && (
+                        <span className="ml-1.5 inline-block rounded-full bg-coffee-tint px-2 py-px text-[11px] font-semibold text-coffee-deep">
+                          {eventName.get(o.eventId) ?? "Bazaar"}
+                        </span>
+                      )}
+                    </span>
                   </RowHeader>
                   <td className="whitespace-nowrap px-4 py-3 text-ink-soft">{stamp(o.createdAt)}</td>
                   {/* Who, then what they had: two halves of one fact. */}
@@ -272,10 +279,6 @@ export default async function AdminTransactionsPage({
                           .join(" · ")}
                       </span>
                     )}
-                  </td>
-                  {/* Read-only here; it's changed on the order's own page. */}
-                  <td className="px-4 py-3 text-ink-soft">
-                    {o.eventId ? eventName.get(o.eventId) : ""}
                   </td>
                   <RowArrow />
                 </tr>
