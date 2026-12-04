@@ -668,6 +668,24 @@ html:has(dialog:modal) {
   }
 }
 
+/* Menus from components/popover-menu scale in from their button's corner
+   (the origin is set as they open). They leave at once. */
+.popover-menu:popover-open {
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .popover-menu:popover-open {
+    transition: opacity 150ms ease;
+    @starting-style {
+      transform: none;
+    }
+  }
+}
+
 .sticky-band {
   position: sticky;
   z-index: 30;
