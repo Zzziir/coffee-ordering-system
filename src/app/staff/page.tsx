@@ -7,7 +7,8 @@ import { ViewSwitch } from "@/components/view-switch";
 import { LightCord } from "@/components/light-cord";
 import { WORK_ACTIONS, WORK_BAR } from "@/components/admin/container";
 import { getStaffMember, isAdmin, landingPath } from "@/lib/staff";
-import { SignOutButton } from "./sign-out-button";
+import { ProfileMenu } from "./profile-menu";
+import { profileOf } from "./profile";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,7 @@ export default async function StaffIndexPage() {
           <div className={WORK_ACTIONS}>
             {isAdmin(staff) && <ViewSwitch current="staff" staffHref={landingPath(staff)} />}
             <LightCord length="short" />
-            <SignOutButton name={staff.name} />
+            <ProfileMenu {...profileOf(staff)} />
           </div>
         </div>
       </header>

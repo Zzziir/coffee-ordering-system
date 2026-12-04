@@ -1052,3 +1052,43 @@ html:has(dialog:modal) {
   background: radial-gradient(circle at 35% 28%, #f3d3a2 0%, #c4925a 45%, #7a5230 100%);
   box-shadow: inset 0 -2px 3px rgb(40 20 5 / 0.45), 0 0 14px rgb(232 178 108 / 0.35);
 }
+
+/*
+  The work bar's hover behaviour (staff board, owner view, back office). Only
+  where there's a real pointer, so a tap never leaves something stuck lit.
+  `translate` and `rotate` are their own properties, so they never fight the
+  press scale that .pressable puts on `transform`.
+*/
+.profile-avatar {
+  transition: translate 200ms var(--ease-out), box-shadow 200ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+.profile-avatar.is-open {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-coffee) 45%, transparent);
+}
+.log-order {
+  transition: background-color 200ms ease, box-shadow 200ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.log-order-icon {
+  transition: rotate 300ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .profile-avatar:hover {
+    translate: 0 -1px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-coffee) 28%, transparent);
+  }
+  .log-order:hover {
+    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--color-coffee) 70%, transparent);
+  }
+  .log-order:hover .log-order-icon {
+    rotate: 90deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-avatar:hover {
+    translate: none;
+  }
+  .log-order:hover .log-order-icon {
+    rotate: none;
+  }
+}

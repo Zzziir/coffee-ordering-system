@@ -9,7 +9,8 @@ import { FlashToast } from "@/components/flash-toast";
 import { ToastProvider } from "@/components/toast";
 import { getCustomer } from "@/lib/customer";
 import { getStaffMember, isAdmin, landingPath } from "@/lib/staff";
-import { SignOutButton } from "../staff/sign-out-button";
+import { ProfileMenu } from "../staff/profile-menu";
+import { profileOf } from "../staff/profile";
 import { AdminNav } from "./admin-nav";
 import { AdminSidebar } from "./admin-sidebar";
 import { AdminAssistant } from "@/components/admin/admin-assistant";
@@ -61,14 +62,14 @@ export default async function AdminLayout({
               <Link
                 href="/admin/orders/new"
                 aria-label="Log order"
-                className="pressable tap-44 inline-flex h-10 items-center gap-1.5 rounded-full bg-coffee px-3 text-[14px] font-semibold text-paper-raised sm:px-4"
+                className="log-order pressable tap-44 inline-flex h-10 items-center gap-1.5 rounded-full bg-coffee px-3 text-[14px] font-semibold text-paper-raised sm:px-4"
               >
-                <PlusIcon size={16} weight="bold" aria-hidden />
+                <PlusIcon size={16} weight="bold" aria-hidden className="log-order-icon" />
                 <span className="hidden sm:inline">Log order</span>
               </Link>
               <ViewSwitch current="admin" staffHref={landingPath(staff)} />
               <LightCord length="short" />
-              <SignOutButton name={staff.name} />
+              <ProfileMenu {...profileOf(staff)} />
             </div>
           </div>
           <AdminNav />

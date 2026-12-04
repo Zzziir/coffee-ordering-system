@@ -11,7 +11,8 @@ import { WORK_ACTIONS, WORK_BAR } from "@/components/admin/container";
 import { ensureDemoSeed, listActiveOrders } from "@/lib/store";
 import { getBranch, isBranchId } from "@/lib/branches";
 import { canAccessBranch, getStaffMember, isAdmin, landingPath } from "@/lib/staff";
-import { SignOutButton } from "../sign-out-button";
+import { ProfileMenu } from "../profile-menu";
+import { profileOf } from "../profile";
 
 export const dynamic = "force-dynamic";
 
@@ -68,7 +69,7 @@ export default async function StaffBranchPage({
             </span>
             {isAdmin(staff) && <ViewSwitch current="staff" staffHref={landingPath(staff)} />}
             <LightCord length="short" />
-            <SignOutButton name={staff.name} />
+            <ProfileMenu {...profileOf(staff)} />
           </div>
         </div>
       </header>

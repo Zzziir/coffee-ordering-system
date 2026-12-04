@@ -31,6 +31,7 @@ export function PopoverMenu({
   buttonLabel,
   buttonClassName,
   buttonData,
+  heading,
   children,
 }: {
   /** The menu's accessible name. */
@@ -41,6 +42,8 @@ export function PopoverMenu({
   /** For an icon-only button. */
   buttonLabel?: string;
   buttonClassName: (open: boolean) => string;
+  /** Read-only lines above the items, such as who is signed in. */
+  heading?: ReactNode;
   /** data-* attributes for the button, for a parent that finds it by them. */
   buttonData?: Record<`data-${string}`, string | undefined>;
   children: ReactNode;
@@ -134,6 +137,7 @@ export function PopoverMenu({
         onKeyDown={onKeyDown}
         className="popover-menu fixed inset-auto m-0 min-w-48 rounded-[var(--radius-sm)] border border-line-strong bg-paper-raised p-1 text-ink shadow-[var(--shadow-pop)]"
       >
+        {heading && <div className="border-b border-line px-3 pb-2.5 pt-2">{heading}</div>}
         {items.map((item) =>
           item.href ? (
             <Link
