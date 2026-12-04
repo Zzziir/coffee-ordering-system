@@ -46,7 +46,10 @@ export function AvatarPicker({
   const showing = removed ? null : preview;
 
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:gap-6">
+    // Laid out by the room the picker has, not the window: side by side only
+    // when the swatches fit beside the photo, otherwise stacked.
+    <div className="@container">
+    <div className="flex flex-col items-center gap-5 @md:flex-row @md:items-center @md:gap-6">
       <div className="relative">
         <Avatar initials={initials} url={showing} color={tone} size={104} className="shadow-[var(--shadow-card)] ring-4 ring-paper" />
         <label
@@ -65,13 +68,13 @@ export function AvatarPicker({
         </label>
       </div>
 
-      <div className="flex w-full flex-col items-center gap-3 sm:items-start">
+      <div className="flex w-full min-w-0 flex-col items-center gap-3 @md:items-start">
         <input type="hidden" name="removePhoto" value={removed ? "1" : ""} />
-        <fieldset className="flex flex-col items-center gap-2 sm:items-start">
-          <legend className="mb-2 text-center text-[13px] font-medium text-ink-soft sm:text-left">
+        <fieldset className="flex min-w-0 flex-col items-center gap-2 @md:items-start">
+          <legend className="mb-2 text-center text-[13px] font-medium text-ink-soft @md:text-left">
             {showing ? "Colour, for when there's no photo" : "Pick your colour"}
           </legend>
-          <div className="flex gap-2.5">
+          <div className="flex flex-wrap justify-center gap-2.5 @md:justify-start">
             {(Object.keys(AVATAR_COLORS) as AvatarColor[]).map((key) => {
               const swatch = AVATAR_COLORS[key];
               const on = tone === key;
@@ -111,6 +114,7 @@ export function AvatarPicker({
           </button>
         )}
       </div>
+    </div>
     </div>
   );
 }
