@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic";
 const PHOTO: AuthPhoto = {
   src: "/brand/hero-drinks.jpg",
   alt: "Three Craffé drinks on the counter",
-  eyebrow: "Craffé Rewards",
-  line: "Two stamps on the house, the day you join.",
+  eyebrow: "Handcrafted",
+  line: "A whole latte love, in every cup.",
 };
 
 export default async function CustomerSignUpPage({

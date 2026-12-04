@@ -17,8 +17,8 @@ const GOOGLE_ERRORS: Record<string, string> = {
 const PHOTO: AuthPhoto = {
   src: "/brand/sign-dusk.jpg",
   alt: "The Craffé sign lit up at dusk",
-  eyebrow: "Craffé Rewards",
-  line: "Your stamps are right where you left them.",
+  eyebrow: "Our story",
+  line: "More than coffee. It's a little ritual.",
 };
 
 export default async function CustomerSignInPage({
