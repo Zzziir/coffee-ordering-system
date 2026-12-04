@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getCustomer, safeNext } from "@/lib/customer";
 import { redirectToGoogle } from "@/lib/google-sign-in";
+import { isAvatarColor } from "@/lib/avatar";
+import { pruneAvatars, uploadAvatar } from "@/lib/avatar-upload";
 
 /**
  * Customer sign up, sign in, sign out and profile edits.
@@ -131,6 +133,22 @@ export async function updateProfile(
     return { error: "Please enter a valid age." };
   }
 
+  // A new photo goes up first, into this customer's own folder; the old ones
+  // are cleared only once the profile points at the new one.
+  const color = formData.get("avatarColor");
+  let avatarUrl = customer.avatarUrl;
+  let keep: string | null | undefined;
+  const photo = formData.get("photo");
+  if (photo instanceof File && photo.size > 0) {
+    const uploaded = await uploadAvatar(customer.id, photo);
+    if ("error" in uploaded) return { error: uploaded.error };
+    avatarUrl = uploaded.url;
+    keep = uploaded.path;
+  } else if (formData.get("removePhoto") === "1") {
+    avatarUrl = null;
+    keep = null;
+  }
+
   const supabase = await createServerSupabase();
   // RLS lets a customer update only their own row (profiles_update_self).
   const { error } = await supabase
@@ -141,12 +159,15 @@ export async function updateProfile(
       age,
       favorite_flavor: favoriteFlavor || null,
       phone: phone || null,
+      avatar_url: avatarUrl,
+      avatar_color: isAvatarColor(color) ? color : null,
     })
     .eq("id", customer.id);
 
   if (error) {
     return { error: "Could not save your changes. Please try again." };
   }
+  if (keep !== undefined) await pruneAvatars(customer.id, keep);
 
   redirect("/account");
 }

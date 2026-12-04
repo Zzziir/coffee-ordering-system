@@ -1,4 +1,5 @@
 import { createServerSupabase } from "./supabase/server";
+import { isAvatarColor, type AvatarColor } from "./avatar";
 
 /**
  * The person on the other side of the counter — a guest who signed up so their
@@ -17,6 +18,8 @@ export type Customer = {
   favoriteFlavor: string | null;
   phone: string | null;
   email: string;
+  avatarUrl: string | null;
+  avatarColor: AvatarColor | null;
 };
 
 /** The signed-in customer, or null if nobody is signed in as one. */
@@ -31,7 +34,7 @@ export async function getCustomer(): Promise<Customer | null> {
 
   const { data } = await supabase
     .from("profiles")
-    .select("id, first_name, last_name, age, favorite_flavor, phone, email")
+    .select("id, first_name, last_name, age, favorite_flavor, phone, email, avatar_url, avatar_color")
     .eq("id", user.id)
     .maybeSingle();
   if (!data) return null;
@@ -44,6 +47,8 @@ export async function getCustomer(): Promise<Customer | null> {
     favoriteFlavor: data.favorite_flavor,
     phone: data.phone,
     email: data.email,
+    avatarUrl: data.avatar_url,
+    avatarColor: isAvatarColor(data.avatar_color) ? data.avatar_color : null,
   };
 }
 

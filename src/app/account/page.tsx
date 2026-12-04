@@ -19,8 +19,9 @@ import { getMenu } from "@/lib/menu-store";
 import { drinkStickers, peso } from "@/lib/menu";
 import { getBranch } from "@/lib/branches";
 import { STATUS_LABEL, type Order } from "@/lib/types";
-import { SignOutButton } from "./sign-out-button";
+import { SignOutRow } from "./sign-out-button";
 import { StackLink } from "@/components/stack-navigation";
+import { Avatar } from "@/components/avatar";
 
 export const dynamic = "force-dynamic";
 
@@ -57,9 +58,9 @@ export default async function AccountPage() {
       <main data-stack-page className="mx-auto w-full max-w-6xl flex-1 px-5 pb-20 pt-6 lg:px-8 lg:pt-10">
         {/* Identity */}
         <header className="flex items-center gap-4">
-          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-gradient-to-br from-coffee to-coffee-deep text-[20px] font-bold text-paper shadow-[var(--shadow-card)] lg:size-16 lg:text-[23px]">
-            {initials}
-          </span>
+          <StackLink href="/account/edit" direction="push" aria-label="Edit your photo and details" className="pressable shrink-0 rounded-full">
+            <Avatar initials={initials} url={customer.avatarUrl} color={customer.avatarColor} size={60} className="shadow-[var(--shadow-card)]" />
+          </StackLink>
           <div className="min-w-0">
             <h1 className="truncate text-[26px] font-bold tracking-tight text-ink lg:text-[32px]">
               Hi, {customer.firstName}
@@ -135,14 +136,6 @@ export default async function AccountPage() {
         <section className="mt-5 rounded-[var(--radius-lg)] border border-line bg-paper-raised p-5 shadow-[var(--shadow-card)] lg:mt-6 lg:p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-[15px] font-semibold text-ink">Your details</h2>
-            <StackLink
-              href="/account/edit"
-            direction="push"
-              className="pressable tap-44 flex items-center gap-1.5 text-[13.5px] font-medium text-coffee"
-            >
-              <PencilSimpleIcon size={14} weight="bold" />
-              Edit
-            </StackLink>
           </div>
           <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
             <Detail label="Name" value={`${customer.firstName} ${customer.lastName}`} />
@@ -152,9 +145,25 @@ export default async function AccountPage() {
           </dl>
         </section>
 
-        <div className="mt-8 lg:mx-auto lg:max-w-sm">
-          <SignOutButton />
-        </div>
+        {/* Settings-style list at the foot, as most apps have it: editing
+            first, Sign out last and set apart by colour. */}
+        <section aria-label="Account settings" className="mt-5 divide-y divide-line overflow-hidden rounded-[var(--radius-lg)] border border-line bg-paper-raised shadow-[var(--shadow-card)] lg:mt-6">
+          <StackLink
+            href="/account/edit"
+            direction="push"
+            className="tap-dim group flex min-h-14 items-center gap-3.5 px-5 py-2.5 transition-colors hover:bg-paper-sunk/60"
+          >
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-coffee-tint text-coffee">
+              <PencilSimpleIcon size={17} weight="bold" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-medium text-ink">Edit profile</span>
+              <span className="block truncate text-[13px] text-ink-soft">Photo, name and details</span>
+            </span>
+            <CaretRightIcon size={16} weight="bold" aria-hidden className="text-ink-faint transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
+          </StackLink>
+          <SignOutRow />
+        </section>
       </main>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { isAvatarColor, type AvatarColor } from "@/lib/avatar";
 
 /**
  * Who is signed in, as far as the site nav needs to know: are they a customer,
@@ -17,6 +18,9 @@ export type AccountNav = {
   isCustomer: boolean;
   isAdmin: boolean;
   firstName: string | null;
+  lastName: string | null;
+  avatarUrl: string | null;
+  avatarColor: AvatarColor | null;
 };
 
 const SIGNED_OUT: AccountNav = {
@@ -24,6 +28,9 @@ const SIGNED_OUT: AccountNav = {
   isCustomer: false,
   isAdmin: false,
   firstName: null,
+  lastName: null,
+  avatarUrl: null,
+  avatarColor: null,
 };
 
 export function useAccountNav(): AccountNav {
@@ -44,7 +51,7 @@ export function useAccountNav(): AccountNav {
       }
 
       const [{ data: profile }, { data: staff }] = await Promise.all([
-        supabase.from("profiles").select("first_name").eq("id", user.id).maybeSingle(),
+        supabase.from("profiles").select("first_name, last_name, avatar_url, avatar_color").eq("id", user.id).maybeSingle(),
         supabase.from("staff").select("role").eq("id", user.id).maybeSingle(),
       ]);
       if (!active) return;
@@ -54,6 +61,9 @@ export function useAccountNav(): AccountNav {
         isCustomer: !!profile,
         isAdmin: staff?.role === "owner" || staff?.role === "manager",
         firstName: profile?.first_name ?? null,
+        lastName: profile?.last_name ?? null,
+        avatarUrl: profile?.avatar_url ?? null,
+        avatarColor: isAvatarColor(profile?.avatar_color) ? profile.avatar_color : null,
       });
     }
 

@@ -18,7 +18,7 @@ export default async function EditProfilePage() {
           Your details
         </h1>
         <p className="mt-1.5 text-[15px] text-ink-soft">
-          Update your name, contact and the fun stuff. Your email is your login,
+          Your photo, your name, and the fun stuff. Your email is your login,
           so it stays put.
         </p>
 

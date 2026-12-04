@@ -1,11 +1,13 @@
 "use client";
 
 import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
 import { updateProfile, type AuthState } from "../actions";
 import { Field } from "../fields";
 import { textInputClass } from "@/components/text-input";
 import type { Customer } from "@/lib/customer";
+import { initialsOf } from "@/lib/avatar";
+import { AvatarPicker } from "@/components/avatar-picker";
+import { AuthSubmit } from "@/components/auth-submit";
 
 export function EditForm({ customer }: { customer: Customer }) {
   const [state, formAction] = useActionState<AuthState, FormData>(
@@ -15,6 +17,14 @@ export function EditForm({ customer }: { customer: Customer }) {
 
   return (
     <form action={formAction} className="mt-8 flex flex-col gap-3">
+      <section className="mb-5 rounded-[var(--radius-xl)] border border-line bg-paper-raised p-6">
+        <AvatarPicker
+          initials={initialsOf(`${customer.firstName} ${customer.lastName}`)}
+          url={customer.avatarUrl}
+          color={customer.avatarColor}
+        />
+      </section>
+
       <div className="grid grid-cols-2 gap-3">
         <Field label="First name" htmlFor="firstName">
           <input
@@ -83,20 +93,7 @@ export function EditForm({ customer }: { customer: Customer }) {
         </p>
       )}
 
-      <SubmitButton />
+      <AuthSubmit label="Save changes" pendingLabel="Saving…" />
     </form>
-  );
-}
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="pressable mt-2 flex h-14 w-full items-center justify-center rounded-full bg-ink text-[16px] font-semibold text-paper disabled:opacity-70"
-    >
-      {pending ? "Saving…" : "Save changes"}
-    </button>
   );
 }

@@ -11,6 +11,7 @@ import { BranchChip } from "./branch-picker";
 import { useAccountNav } from "./use-account-nav";
 import { InstallPrompt } from "./pwa/install-prompt";
 import { LightCord } from "@/components/light-cord";
+import { CustomerMenu } from "./customer-menu";
 import { clsx } from "@/lib/clsx";
 import { Sheet } from "./sheet";
 
@@ -110,13 +111,24 @@ export function SiteNav() {
             </Link>
           )}
 
-          <Link
-            href={accountHref}
-            aria-label={account.isCustomer ? "Your account" : "Sign in"}
-            className="pressable tap-44 hidden size-10 place-items-center rounded-full text-ink hover:bg-paper-sunk lg:grid"
-          >
-            <UserIcon size={22} weight="regular" />
-          </Link>
+          {account.isCustomer && account.firstName ? (
+            <span className="hidden lg:block">
+              <CustomerMenu
+                firstName={account.firstName}
+                lastName={account.lastName ?? ""}
+                avatarUrl={account.avatarUrl}
+                avatarColor={account.avatarColor}
+              />
+            </span>
+          ) : (
+            <Link
+              href={accountHref}
+              aria-label={account.isCustomer ? "Your account" : "Sign in"}
+              className="pressable tap-44 hidden size-10 place-items-center rounded-full text-ink hover:bg-paper-sunk lg:grid"
+            >
+              <UserIcon size={22} weight="regular" />
+            </Link>
+          )}
 
           <Link
             href="/menu"
