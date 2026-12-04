@@ -214,7 +214,7 @@ export default async function AdminSalesPage({
             />
           </Panel>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-x-14 gap-y-12 lg:grid-cols-2">
             <Panel plain title="Where sales came from" hint="Bazaar sales are counted apart from the stores">
               <RankBars rows={sliceRows(bySource)} empty="No sales yet." />
             </Panel>
@@ -251,7 +251,7 @@ export default async function AdminSalesPage({
             <RushHeatmap grid={rushGrid(current)} rowLabels={WEEKDAYS} />
           </Panel>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-x-14 gap-y-12 lg:grid-cols-2">
             <Panel plain title="How orders were taken">
               <RankBars rows={sliceRows(byChannel)} empty="No sales yet." />
             </Panel>

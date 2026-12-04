@@ -260,26 +260,31 @@ export function RankBars({ rows, empty }: { rows: RankRow[]; empty: string }) {
   if (rows.length === 0) return <p className="text-[14px] text-ink-soft">{empty}</p>;
   const top = Math.max(...rows.map((r) => r.value), 1);
 
+  // Calm by default: thin, softened bars with room between rows. Only the
+  // leader keeps the full colour, so the eye lands on it first.
   return (
-    <ol className="flex flex-col gap-3">
-      {rows.map((row) => (
-        <li key={row.key} className="rank-row">
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="rank-label min-w-0 truncate text-[14px] font-medium text-ink">{row.label}</span>
-            <span className="shrink-0 text-[13.5px] tabular-nums text-ink">
-              {row.note && <span className="mr-2 text-ink-faint">{row.note}</span>}
-              <span className="font-semibold">{row.display}</span>
-            </span>
-          </div>
-          <div className="rank-track mt-1.5 h-2 rounded-full bg-paper-sunk">
-            <div
-              className="rank-fill h-full rounded-full bg-coffee"
-              style={{ width: `${(row.value / top) * 100}%`, minWidth: row.value > 0 ? 4 : 0 }}
-            />
-          </div>
-          {row.detail && <p className="mt-1.5 text-[12.5px] text-ink-faint">{row.detail}</p>}
-        </li>
-      ))}
+    <ol className="flex flex-col gap-5">
+      {rows.map((row) => {
+        const leads = row.value === top;
+        return (
+          <li key={row.key} className="rank-row">
+            <div className="flex items-baseline justify-between gap-4">
+              <span className="rank-label min-w-0 truncate text-[14px] text-ink">{row.label}</span>
+              <span className="shrink-0 text-[13.5px] tabular-nums text-ink-soft">
+                {row.note && <span className="mr-2.5 text-ink-faint">{row.note}</span>}
+                <span className="font-medium text-ink">{row.display}</span>
+              </span>
+            </div>
+            <div className="rank-track mt-2 h-1.5 rounded-full bg-paper-sunk/80">
+              <div
+                className={clsx("rank-fill h-full rounded-full bg-coffee", !leads && "opacity-55")}
+                style={{ width: `${(row.value / top) * 100}%`, minWidth: row.value > 0 ? 4 : 0 }}
+              />
+            </div>
+            {row.detail && <p className="mt-2 text-[12.5px] text-ink-faint">{row.detail}</p>}
+          </li>
+        );
+      })}
     </ol>
   );
 }

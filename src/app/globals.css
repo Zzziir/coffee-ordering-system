@@ -621,7 +621,7 @@ html:has(dialog:modal) {
   transition: transform 240ms var(--ease-out);
 }
 .rank-fill {
-  transition: background-color 200ms ease;
+  transition: background-color 200ms ease, opacity 200ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -637,6 +637,7 @@ html:has(dialog:modal) {
   }
   .rank-row:hover .rank-fill {
     background-color: var(--color-coffee-deep);
+    opacity: 1;
   }
 }
 

@@ -216,11 +216,11 @@ export function Panel({
   return (
     <section
       className={clsx(
-        plain ? "border-t border-line pt-5" : "rounded-[var(--radius-md)] border border-line bg-paper-raised p-4 sm:p-5",
+        plain ? "border-t border-line/70 pt-7" : "rounded-[var(--radius-md)] border border-line bg-paper-raised p-4 sm:p-5",
         className,
       )}
     >
-      <div className="mb-4 flex items-start justify-between gap-3">
+      <div className={clsx("flex items-start justify-between gap-3", plain ? "mb-6" : "mb-4")}>
         <div>
           <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
           {hint && <p className="mt-0.5 text-[12.5px] text-ink-faint">{hint}</p>}
