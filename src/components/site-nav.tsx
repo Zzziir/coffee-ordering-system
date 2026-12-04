@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useOptimisticPath } from "@/lib/use-optimistic-path";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { BagIcon, ListIcon, XIcon, ArrowRightIcon, UserIcon, GaugeIcon } from "@phosphor-icons/react";
@@ -29,6 +30,8 @@ function isActive(pathname: string, href: string) {
 
 export function SiteNav() {
   const pathname = usePathname();
+  // The links light up on tap, before the next page has loaded.
+  const { path, onNavigate } = useOptimisticPath();
   const { count, hydrated } = useCart();
   const account = useAccountNav();
   const accountHref = account.isCustomer ? "/account" : "/account/sign-in";
@@ -54,15 +57,16 @@ export function SiteNav() {
             <li key={l.href}>
               <Link
                 href={l.href}
+                onClick={onNavigate(l.href)}
                 className={clsx(
                   "tap-dim relative text-[15px] font-medium transition-colors duration-150",
-                  isActive(pathname, l.href)
+                  isActive(path, l.href)
                     ? "text-ink"
                     : "text-ink-soft hover:text-ink",
                 )}
               >
                 {l.label}
-                {isActive(pathname, l.href) && (
+                {isActive(path, l.href) && (
                   <motion.span
                     layoutId="nav-underline"
                     className="absolute -bottom-1.5 left-0 h-0.5 w-full rounded-full bg-coffee"

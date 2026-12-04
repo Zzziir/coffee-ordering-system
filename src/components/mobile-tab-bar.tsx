@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useOptimisticPath } from "@/lib/use-optimistic-path";
 import { BagIcon, CoffeeIcon, HouseIcon, UserIcon } from "@phosphor-icons/react";
 import { useCart } from "./cart-provider";
 import { clsx } from "@/lib/clsx";
@@ -36,6 +37,8 @@ function isActive(pathname: string, href: string) {
  */
 export function MobileTabBar() {
   const pathname = usePathname();
+  // A tab lights up the moment it's tapped, not when its page arrives.
+  const { path, onNavigate } = useOptimisticPath();
   const { count, hydrated } = useCart();
 
   if (!showsTabBar(pathname)) return null;
@@ -53,12 +56,13 @@ export function MobileTabBar() {
       >
         <ul className="mx-auto flex h-[var(--tabbar-h)] max-w-md items-stretch px-2">
           {TABS.map(({ href, label, icon: Icon }) => {
-            const active = isActive(pathname, href);
+            const active = isActive(path, href);
             const showCount = href === "/cart" && hydrated && count > 0;
             return (
               <li key={href} className="flex-1">
                 <Link
                   href={href}
+                  onClick={onNavigate(href)}
                   aria-current={active ? "page" : undefined}
                   aria-label={showCount ? `Bag, ${count} items` : undefined}
                   className={clsx(

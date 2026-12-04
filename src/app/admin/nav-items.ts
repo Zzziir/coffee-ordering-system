@@ -1,7 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useLayoutEffect, useRef } from "react";
+import { useOptimisticPath } from "@/lib/use-optimistic-path";
 import type { Icon } from "@phosphor-icons/react";
 import {
   ChartBarIcon,
@@ -67,24 +67,10 @@ function placeFor(pathname: string): string | null {
 
 export const isInMore = (href: string | null) => MORE.some((item) => item.href === href);
 
-/**
- * Which place is lit. A tap lights its place at once, while the page is still
- * loading, so the nav answers the finger rather than the network. The URL
- * takes over once it changes.
- */
+/** Which place is lit, moving on tap (see useOptimisticPath). */
 export function useActivePlace() {
-  const pathname = usePathname();
-  const [pending, setPending] = useState<{ href: string; from: string } | null>(null);
-  const active = pending?.from === pathname ? pending.href : placeFor(pathname);
-
-  const light = (href: string) => setPending({ href, from: pathname });
-  const onNavigate = (href: string) => (event: React.MouseEvent) => {
-    // A new tab or window leaves this page where it is.
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    light(href);
-  };
-
-  return { active, light, onNavigate };
+  const { path, light, onNavigate } = useOptimisticPath();
+  return { active: placeFor(path), light, onNavigate };
 }
 
 /**
