@@ -649,7 +649,8 @@ html:has(dialog:modal) {
   which is when it takes its frosted background.
 
   The numbers mirror the layout: the header is a 4rem row, a 2.5rem tab row
-  with 0.5rem below it, and a 1px border. The gutter matches ADMIN_CONTAINER,
+  with 0.5rem below it, and a 1px border. From 64rem the tabs move to the
+  sidebar, leaving the 4rem row and its border. The gutter matches ADMIN_CONTAINER,
   so a pinned band can paint edge to edge under the content's side padding.
 */
 .admin-shell {
@@ -664,7 +665,37 @@ html:has(dialog:modal) {
 }
 @media (width >= 64rem) {
   .admin-shell {
+    --admin-header-h: calc(4rem + 1px);
     --gutter: 2.5rem;
+  }
+}
+
+/*
+  The lit pill behind the back office's active place (admin/nav-items.ts).
+  One element glides between places on a transform, which the compositor
+  runs, so it stays smooth while the next page loads. Transitions switch on
+  only once it has been placed ([data-ready]); until then the lit place
+  paints its own background, so the first paint is never unlit.
+*/
+.nav-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--color-ink);
+  opacity: 0;
+}
+.nav-list[data-ready] > .nav-pill {
+  transition: transform 280ms var(--ease-out), width 280ms var(--ease-out),
+    height 280ms var(--ease-out), opacity 150ms ease;
+}
+.nav-list:not([data-ready]) [data-lit] {
+  background-color: var(--color-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-list[data-ready] > .nav-pill {
+    transition: opacity 150ms ease;
   }
 }
 

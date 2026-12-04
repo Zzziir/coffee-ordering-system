@@ -11,6 +11,7 @@ import { getCustomer } from "@/lib/customer";
 import { getStaffMember, isAdmin, landingPath } from "@/lib/staff";
 import { SignOutButton } from "../staff/sign-out-button";
 import { AdminNav } from "./admin-nav";
+import { AdminSidebar } from "./admin-sidebar";
 import { AdminAssistant } from "@/components/admin/admin-assistant";
 import { ADMIN_CONTAINER } from "@/components/admin/container";
 import { clsx } from "@/lib/clsx";
@@ -41,44 +42,49 @@ export default async function AdminLayout({
   if (!isAdmin(staff)) redirect(landingPath(staff));
 
   return (
-    <div className="admin-shell dashboard-surface flex min-h-[100dvh] flex-col">
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/90 backdrop-blur-md">
-        <div className={clsx(ADMIN_CONTAINER, "flex h-16 items-center justify-between")}>
-          <Link href="/admin" className="pressable tap-44 flex items-center gap-2.5">
-            <Wordmark className="text-[18px] text-ink" />
-            <span className="hidden rounded-full bg-paper-sunk px-2.5 py-1 text-[12px] font-medium text-ink-soft sm:inline">
-              Admin
-            </span>
-          </Link>
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* The one thing you come here to do, not a place: a button, in
-                the same spot at every width. */}
-            <Link
-              href="/admin/orders/new"
-              aria-label="Log order"
-              className="pressable tap-44 inline-flex h-10 items-center gap-1.5 rounded-full bg-coffee px-3 text-[14px] font-semibold text-paper-raised sm:px-4"
-            >
-              <PlusIcon size={16} weight="bold" aria-hidden />
-              <span className="hidden sm:inline">Log order</span>
-            </Link>
-            <ViewSwitch current="admin" staffHref={landingPath(staff)} />
-            <AnimatedThemeToggler />
-            <SignOutButton name={staff.name} />
-          </div>
-        </div>
-        <AdminNav />
-      </header>
+    <div className="admin-shell dashboard-surface flex min-h-[100dvh]">
+      <AdminSidebar />
 
-      {/* Inside the surface, so toasts and dialogs follow its dark mode. */}
-      <ToastProvider>
-        <Suspense>
-          <FlashToast />
-        </Suspense>
-        {/* Bottom room for the assistant button, so it never sits on a
-            page's last row. */}
-        <main className={clsx(ADMIN_CONTAINER, "flex-1 pb-24 pt-6 lg:pt-8")}>{children}</main>
-        <AdminAssistant />
-      </ToastProvider>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/90 backdrop-blur-md">
+          <div className={clsx(ADMIN_CONTAINER, "flex h-16 items-center justify-between")}>
+            {/* From a landscape tablet up the wordmark heads the sidebar. */}
+            <Link href="/admin" className="pressable tap-44 flex items-center gap-2.5 lg:hidden">
+              <Wordmark className="text-[18px] text-ink" />
+              <span className="hidden rounded-full bg-paper-sunk px-2.5 py-1 text-[12px] font-medium text-ink-soft sm:inline">
+                Admin
+              </span>
+            </Link>
+            <div className="ml-auto flex items-center gap-2 sm:gap-3">
+              {/* The one thing you come here to do, not a place: a button, in
+                  the same spot at every width. */}
+              <Link
+                href="/admin/orders/new"
+                aria-label="Log order"
+                className="pressable tap-44 inline-flex h-10 items-center gap-1.5 rounded-full bg-coffee px-3 text-[14px] font-semibold text-paper-raised sm:px-4"
+              >
+                <PlusIcon size={16} weight="bold" aria-hidden />
+                <span className="hidden sm:inline">Log order</span>
+              </Link>
+              <ViewSwitch current="admin" staffHref={landingPath(staff)} />
+              <AnimatedThemeToggler />
+              <SignOutButton name={staff.name} />
+            </div>
+          </div>
+          <AdminNav />
+        </header>
+
+        {/* Inside the surface, so toasts and dialogs follow its dark mode. */}
+        <ToastProvider>
+          <Suspense>
+            <FlashToast />
+          </Suspense>
+          {/* Bottom room for the assistant button, so it never sits on a
+              page's last row. */}
+          <main className={clsx(ADMIN_CONTAINER, "flex-1 pb-24 pt-6 lg:pt-8")}>{children}</main>
+          <AdminAssistant />
+        </ToastProvider>
+      </div>
     </div>
   );
 }
