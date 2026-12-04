@@ -1125,3 +1125,71 @@ html:has(dialog:modal) {
     transform: none;
   }
 }
+
+/*
+  Home page hover (app/page.tsx), only where there's a real pointer so a tap
+  never leaves something lifted. `translate`, `scale` and `rotate` are their
+  own properties, so none of this fights .pressable's press scale.
+  .hover-cta   dark buttons: lift with a deeper shadow; their .cta-arrow
+               nudges forward
+  .hover-ghost outline buttons: fill softly (their .cta-arrow nudges too)
+  .fav-card    favourite cards: rise, photo eases in, .fav-arrow turns
+  .hover-zoom  a photo frame: the picture eases in slowly
+*/
+.hover-cta,
+.hover-ghost,
+.fav-card {
+  transition: translate 260ms var(--ease-out), box-shadow 260ms var(--ease-out),
+    background-color 200ms ease, border-color 200ms ease, transform 160ms var(--ease-out);
+}
+.cta-arrow,
+.fav-arrow {
+  transition: translate 260ms var(--ease-out), rotate 260ms var(--ease-out),
+    background-color 200ms ease;
+}
+.fav-card img,
+.hover-zoom img {
+  transition: scale 900ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hover-cta:hover {
+    translate: 0 -2px;
+    box-shadow: 0 14px 28px -14px rgb(0 0 0 / 0.5);
+  }
+  .hover-ghost:hover {
+    background-color: var(--color-paper-sunk);
+    border-color: color-mix(in srgb, var(--color-ink) 28%, transparent);
+  }
+  .hover-cta:hover .cta-arrow,
+  .hover-ghost:hover .cta-arrow {
+    translate: 3px 0;
+  }
+  .fav-card:hover {
+    translate: 0 -4px;
+    box-shadow: 0 18px 36px -20px rgb(0 0 0 / 0.35);
+    border-color: color-mix(in srgb, var(--color-coffee) 35%, var(--color-line));
+  }
+  .fav-card:hover img,
+  .hover-zoom:hover img {
+    scale: 1.05;
+  }
+  .fav-card:hover .fav-arrow {
+    rotate: 45deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hover-cta:hover,
+  .fav-card:hover {
+    translate: none;
+  }
+  .hover-cta:hover .cta-arrow,
+  .hover-ghost:hover .cta-arrow,
+  .fav-card:hover .fav-arrow {
+    translate: none;
+    rotate: none;
+  }
+  .fav-card:hover img,
+  .hover-zoom:hover img {
+    scale: none;
+  }
+}

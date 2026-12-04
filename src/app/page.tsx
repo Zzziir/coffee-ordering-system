@@ -101,14 +101,14 @@ export default async function HomePage() {
             <div className="mt-8 flex flex-wrap items-center gap-3" style={rise(210)}>
               <Link
                 href="/menu"
-                className="pressable inline-flex h-14 items-center gap-2 rounded-full bg-ink px-8 text-[16px] font-semibold text-paper shadow-[var(--shadow-pop)]"
+                className="hover-cta pressable inline-flex h-14 items-center gap-2 rounded-full bg-ink px-8 text-[16px] font-semibold text-paper shadow-[var(--shadow-pop)]"
               >
                 Order now
-                <ArrowRightIcon size={19} weight="bold" />
+                <ArrowRightIcon size={19} weight="bold" className="cta-arrow" />
               </Link>
               <Link
                 href="/story"
-                className="pressable inline-flex h-14 items-center rounded-full border border-line-strong px-7 text-[16px] font-medium text-ink"
+                className="hover-ghost pressable inline-flex h-14 items-center rounded-full border border-line-strong px-7 text-[16px] font-medium text-ink"
               >
                 Our story
               </Link>
@@ -128,7 +128,7 @@ export default async function HomePage() {
 
           {/* Hero image */}
           <div className="relative" style={rise(160)}>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-xl)] shadow-[var(--shadow-card)] lg:aspect-[4/4.6]">
+            <div className="hover-zoom relative aspect-[4/5] overflow-hidden rounded-[var(--radius-xl)] shadow-[var(--shadow-card)] lg:aspect-[4/4.6]">
               <Image
                 src="/brand/hero-drinks.jpg"
                 alt="Three Craffé signature drinks on the counter in warm afternoon light"
@@ -185,10 +185,10 @@ export default async function HomePage() {
             </div>
             <Link
               href="/menu"
-              className="pressable hidden shrink-0 items-center gap-1.5 rounded-full border border-line-strong px-5 py-2.5 text-[15px] font-medium text-ink sm:inline-flex"
+              className="hover-ghost pressable hidden shrink-0 items-center gap-1.5 rounded-full border border-line-strong px-5 py-2.5 text-[15px] font-medium text-ink sm:inline-flex"
             >
               Full menu
-              <ArrowRightIcon size={16} weight="bold" />
+              <ArrowRightIcon size={16} weight="bold" className="cta-arrow" />
             </Link>
           </div>
 
@@ -197,7 +197,7 @@ export default async function HomePage() {
               <Reveal key={item.id} delay={i * 0.06} as="div">
                 <Link
                   href={`/menu?item=${item.id}`}
-                  className="pressable group flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-line bg-paper-raised"
+                  className="fav-card pressable group flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-line bg-paper-raised"
                 >
                   <div className="relative aspect-[5/4] overflow-hidden">
                     <ItemThumb item={item} iconClassName="size-16" sizes="(max-width: 1024px) 50vw, 300px" />
@@ -213,7 +213,7 @@ export default async function HomePage() {
                       <span className="text-[16px] font-semibold text-ink">
                         {peso(item.price)}
                       </span>
-                      <span className="grid size-9 place-items-center rounded-full bg-ink text-paper transition-colors group-hover:bg-coffee">
+                      <span className="fav-arrow grid size-9 place-items-center rounded-full bg-ink text-paper group-hover:bg-coffee">
                         <ArrowUpRightIcon size={17} weight="bold" />
                       </span>
                     </div>
@@ -228,7 +228,7 @@ export default async function HomePage() {
         {/* ---------- Our story (dark band) ---------- */}
         <section className="bg-ink text-paper">
           <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-5 py-16 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-24">
-            <Reveal className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-xl)]">
+            <Reveal className="hover-zoom relative aspect-[4/3] overflow-hidden rounded-[var(--radius-xl)]">
               <Image
                 src="/brand/team.jpg"
                 alt="The Craffé team outside the shop"
@@ -254,10 +254,10 @@ export default async function HomePage() {
               </p>
               <Link
                 href="/story"
-                className="pressable mt-7 inline-flex items-center gap-2 rounded-full bg-paper px-6 py-3 text-[15px] font-semibold text-ink"
+                className="hover-cta pressable mt-7 inline-flex items-center gap-2 rounded-full bg-paper px-6 py-3 text-[15px] font-semibold text-ink"
               >
                 Read our story
-                <ArrowRightIcon size={17} weight="bold" />
+                <ArrowRightIcon size={17} weight="bold" className="cta-arrow" />
               </Link>
             </Reveal>
           </div>
@@ -304,10 +304,10 @@ export default async function HomePage() {
                 </p>
                 <Link
                   href="/account/sign-up"
-                  className="pressable mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[15px] font-semibold text-paper"
+                  className="hover-cta pressable mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[15px] font-semibold text-paper"
                 >
                   Claim your stamps
-                  <ArrowRightIcon size={17} weight="bold" />
+                  <ArrowRightIcon size={17} weight="bold" className="cta-arrow" />
                 </Link>
               </div>
               <div className="grid grid-cols-6 gap-2.5">
@@ -383,14 +383,14 @@ export default async function HomePage() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/menu"
-                  className="pressable inline-flex h-[52px] items-center gap-2 rounded-full bg-ink px-7 text-[15px] font-semibold text-paper"
+                  className="hover-cta pressable inline-flex h-[52px] items-center gap-2 rounded-full bg-ink px-7 text-[15px] font-semibold text-paper"
                 >
                   Order ahead
-                  <ArrowRightIcon size={17} weight="bold" />
+                  <ArrowRightIcon size={17} weight="bold" className="cta-arrow" />
                 </Link>
                 <Link
                   href="/contact"
-                  className="pressable inline-flex h-[52px] items-center rounded-full border border-line-strong px-6 text-[15px] font-medium text-ink"
+                  className="hover-ghost pressable inline-flex h-[52px] items-center rounded-full border border-line-strong px-6 text-[15px] font-medium text-ink"
                 >
                   Get directions
                 </Link>
@@ -416,13 +416,13 @@ function GalleryTile({
   className?: string;
 }) {
   return (
-    <div className={`relative overflow-hidden rounded-[var(--radius-md)] ${className ?? ""}`}>
+    <div className={`hover-zoom relative overflow-hidden rounded-[var(--radius-md)] ${className ?? ""}`}>
       <Image
         src={src}
         alt={alt}
         fill
         sizes="(max-width: 1024px) 50vw, 320px"
-        className="object-cover transition-transform duration-500 hover:scale-105"
+        className="object-cover"
       />
     </div>
   );
