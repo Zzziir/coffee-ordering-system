@@ -12,6 +12,7 @@ import {
 } from "@phosphor-icons/react";
 import { CupMark } from "@/components/brand";
 import { RichText } from "@/components/chat/rich-text";
+import { TypingDots } from "@/components/chat/typing-dots";
 import { ChatProducts, type ProductCard } from "@/components/chat/chat-products";
 import { useCart } from "@/components/cart-provider";
 import { clsx } from "@/lib/clsx";
@@ -347,9 +348,7 @@ export function ChatLauncher() {
                           ) : m.text ? (
                             <RichText text={m.text} />
                           ) : (
-                            <span className="inline-flex gap-1 py-1">
-                              <Dot /> <Dot delay={0.15} /> <Dot delay={0.3} />
-                            </span>
+                            <TypingDots />
                           )}
                         </div>
                       )}
@@ -401,15 +400,5 @@ export function ChatLauncher() {
         )}
       </AnimatePresence>
     </>
-  );
-}
-
-function Dot({ delay = 0 }: { delay?: number }) {
-  return (
-    <motion.span
-      className="inline-block size-2 rounded-full bg-ink-faint"
-      animate={{ opacity: [0.3, 1, 0.3] }}
-      transition={{ duration: 1, repeat: Infinity, delay, ease: "easeInOut" }}
-    />
   );
 }
