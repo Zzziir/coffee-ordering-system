@@ -7,6 +7,7 @@ import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { PressFeedback } from "@/components/press-feedback";
 import { StackNavigationListener } from "@/components/stack-navigation";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
+import { SPLASH_INIT, SplashScreen } from "@/components/splash-screen";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -44,6 +45,10 @@ export default function RootLayout({
     <html lang="en" className={`${outfit.variable} h-full`}>
       <body className="min-h-full antialiased">
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+        {/* The installed app's launch screen: decided before paint, drawn
+            straight after, so the page never shows first. */}
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_INIT }} />
+        <SplashScreen />
         <CartProvider>
           {children}
           <MobileTabBar />
