@@ -20,6 +20,11 @@ export default function Loading() {
             <Bone className="h-14 w-44 rounded-full" />
             <Bone className="h-14 w-36 rounded-full" />
           </div>
+          {/* The live opening-hours line, one per branch. */}
+          <div className="mt-8 flex flex-col gap-2.5 sm:flex-row sm:gap-6">
+            <Bone className="h-4 w-52" />
+            <Bone className="h-4 w-44" />
+          </div>
         </div>
         <Bone className="aspect-[4/5] rounded-[var(--radius-xl)] lg:aspect-[4/4.6]" />
       </div>

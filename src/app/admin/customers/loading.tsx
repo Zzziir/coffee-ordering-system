@@ -1,5 +1,5 @@
 import { PageSkeleton } from "@/components/admin/page-skeleton";
 
 export default function Loading() {
-  return <PageSkeleton tiles={4} panels={2} toolbar rows={8} />;
+  return <PageSkeleton summary lists={2} toolbar rows={8} />;
 }
