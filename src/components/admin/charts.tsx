@@ -19,11 +19,30 @@ function niceCeil(value: number): number {
   return step * magnitude;
 }
 
-function Tooltip({ title, lines }: { title: string; lines: string[] }) {
+/**
+ * A chart's hover label. It opens above its mark unless told otherwise:
+ * `side="below"` for marks near the top of a scroll box (which would clip
+ * it), and `align` start or end for marks at its left or right edge.
+ */
+function Tooltip({
+  title,
+  lines,
+  side = "above",
+  align = "center",
+}: {
+  title: string;
+  lines: string[];
+  side?: "above" | "below";
+  align?: "start" | "center" | "end";
+}) {
   return (
     <span
       role="tooltip"
-      className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-[var(--radius-xs)] bg-ink px-2.5 py-1.5 text-left text-[12px] leading-snug text-paper shadow-[var(--shadow-pop)] group-hover:block group-focus-visible:block"
+      className={clsx(
+        "pointer-events-none absolute z-20 hidden whitespace-nowrap rounded-[var(--radius-xs)] bg-ink px-2.5 py-1.5 text-left text-[12px] leading-snug text-paper shadow-[var(--shadow-pop)] group-hover:block group-focus-visible:block",
+        side === "above" ? "bottom-full mb-2" : "top-full mt-2",
+        align === "center" ? "left-1/2 -translate-x-1/2" : align === "start" ? "left-0" : "right-0",
+      )}
     >
       <span className="block font-semibold">{title}</span>
       {lines.map((line) => (
@@ -309,7 +328,14 @@ export function RushHeatmap({ grid, rowLabels }: { grid: number[][]; rowLabels: 
                         style={{ opacity: 0.18 + 0.82 * (count / peak) }}
                       />
                     )}
-                    <Tooltip title={name} lines={[`${count} ${count === 1 ? "order" : "orders"}`]} />
+                    {/* The chart scrolls sideways in its own box, which also
+                        clips anything above its first row or past its ends. */}
+                    <Tooltip
+                      title={name}
+                      lines={[`${count} ${count === 1 ? "order" : "orders"}`]}
+                      side={weekday < 2 ? "below" : "above"}
+                      align={hour === hours[0] ? "start" : hour === hours[hours.length - 1] ? "end" : "center"}
+                    />
                   </span>
                 );
               })}
