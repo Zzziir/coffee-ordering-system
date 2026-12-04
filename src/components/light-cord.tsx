@@ -17,8 +17,14 @@ const MAX_SWING = 28;
 const BEAD = { width: 16, height: 22 };
 /** The button around the bead, big enough for a thumb. */
 const HIT = 44;
-/** Where the bead rests, measured down from the top of the switch's slot. */
-const DROP = { long: 64, short: 9 };
+/** A short cord rests its bead this far below the top of the switch's slot. */
+const SHORT_DROP = 9;
+/** A long cord rests its bead this far above the bottom of its header, so at
+    rest it never covers anything on the page (the menu's chips, say). */
+const LONG_GAP = 6;
+/** Holding the bead this long without pulling, or hovering it with a mouse, brings up "Pull me!". */
+const HINT_AFTER_HOLD = 600;
+const HINT_AFTER_HOVER = 800;
 /** Once a visit, the cord sways a little on its own, to say it can be pulled. */
 const HINT_KEY = "craffe-cord-hint";
 
@@ -48,12 +54,18 @@ export function LightCord({
   const lineRef = useRef<HTMLSpanElement>(null);
   const beadRef = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const hintTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [hint, setHint] = useState(false);
   const isDark = useIsDark();
   const reduce = useReducedMotion();
 
   // From the top of the header down to the top of this slot.
   const [rise, setRise] = useState(12);
-  const base = rise + DROP[length];
+  const [ceilingHeight, setCeilingHeight] = useState(64);
+  const base =
+    length === "long"
+      ? Math.max(rise + SHORT_DROP, ceilingHeight - BEAD.height - LONG_GAP)
+      : rise + SHORT_DROP;
   const pull = useMotionValue(0);
   const swing = useMotionValue(0);
 
@@ -64,7 +76,9 @@ export function LightCord({
     const measure = () => {
       const offset = slot.getBoundingClientRect().top - ceiling.getBoundingClientRect().top;
       // A hidden copy (the other layout) measures nothing; keep the default.
-      if (slot.offsetParent) setRise(Math.max(0, Math.round(offset)));
+      if (!slot.offsetParent) return;
+      setRise(Math.max(0, Math.round(offset)));
+      setCeilingHeight(Math.round(ceiling.getBoundingClientRect().height));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -95,6 +109,17 @@ export function LightCord({
     }, 900);
     return () => clearTimeout(timer);
   }, [length, reduce, swing]);
+
+  // "Pull me!" for anyone who presses and waits, or hovers and wonders.
+  const hintLater = (delay: number) => {
+    clearTimeout(hintTimer.current);
+    hintTimer.current = setTimeout(() => setHint(true), delay);
+  };
+  const hideHint = () => {
+    clearTimeout(hintTimer.current);
+    setHint(false);
+  };
+  useEffect(() => () => clearTimeout(hintTimer.current), []);
 
   const settle = (flipped: boolean) => {
     if (reduce) {
@@ -139,6 +164,7 @@ export function LightCord({
     pull.stop();
     swing.stop();
     drag.current = { x: event.clientX, y: event.clientY, moved: false };
+    hintLater(HINT_AFTER_HOLD);
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -150,11 +176,14 @@ export function LightCord({
     const stretch =
       dy < 0 ? Math.max(-10, dy * 0.2) : dy <= FULL_PULL ? dy : FULL_PULL + (dy - FULL_PULL) * 0.3;
     pull.set(stretch);
+    // Far enough to click: they've got it.
+    if (stretch >= PULL_TO_SWITCH) hideHint();
     const lean = (Math.atan2(dx, base + stretch) * 180) / Math.PI;
     swing.set(Math.max(-MAX_SWING, Math.min(MAX_SWING, -lean)));
   };
 
   const onPointerUp = () => {
+    hideHint();
     const start = drag.current;
     drag.current = null;
     if (!start) return;
@@ -163,6 +192,7 @@ export function LightCord({
   };
 
   const onPointerCancel = () => {
+    hideHint();
     drag.current = null;
     settle(false);
   };
@@ -187,7 +217,8 @@ export function LightCord({
           role="switch"
           aria-checked={isDark}
           aria-label="Dark mode"
-          title="Pull the cord"
+          onPointerEnter={(event) => event.pointerType === "mouse" && !drag.current && hintLater(HINT_AFTER_HOVER)}
+          onPointerLeave={() => !drag.current && hideHint()}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -217,6 +248,9 @@ export function LightCord({
             className="cord-bead relative rounded-[50%_50%_48%_48%/58%_58%_42%_42%] group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-coffee"
             style={{ width: BEAD.width, height: BEAD.height }}
           />
+          <span aria-hidden data-show={hint || undefined} className="cord-hint">
+            Pull me!
+          </span>
         </motion.button>
       </motion.span>
     </span>
