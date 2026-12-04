@@ -11,15 +11,14 @@ export default async function EditProfilePage() {
 
   return (
     <div className="flex min-h-[100dvh] flex-col">
-      <SiteHeader back="/account" showBag={false} title="Edit profile" />
+      {/* The same wide header as the account page, so the back arrow and
+          title sit where they do on every account screen. */}
+      <SiteHeader back="/account" showBag={false} title="Edit profile" wide />
 
-      <main data-stack-page className="mx-auto w-full max-w-md flex-1 px-5 pb-16 pt-8">
-        <h1 className="text-[22px] font-bold tracking-tight text-ink">
-          Your details
-        </h1>
-        <p className="mt-1.5 text-[15px] text-ink-soft">
-          Your photo, your name, and the fun stuff. Your email is your login,
-          so it stays put.
+      <main data-stack-page className="mx-auto w-full max-w-6xl flex-1 px-5 pb-20 pt-8 lg:px-8 lg:pt-10">
+        <h1 className="text-[26px] font-bold tracking-tight text-ink lg:text-[32px]">Your profile</h1>
+        <p className="mt-1.5 max-w-[52ch] text-[15px] text-ink-soft">
+          Your photo, your name, and the fun stuff.
         </p>
 
         <EditForm customer={customer} />
