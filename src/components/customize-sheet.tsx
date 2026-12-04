@@ -158,6 +158,37 @@ export function CustomizeSheet({
                     {g.type === "single" ? "Pick one" : "Optional"}
                   </span>
                 </div>
+                {g.type === "single" && g.options.length <= 3 ? (
+                  // Two or three choices sit side by side in one row, so the
+                  // whole drink fits on a phone screen without scrolling.
+                  <div
+                    role="radiogroup"
+                    aria-label={g.name}
+                    className={clsx("mt-3 grid gap-2", g.options.length === 2 ? "grid-cols-2" : "grid-cols-3")}
+                  >
+                    {g.options.map((o) => {
+                      const on = selected[g.id]?.has(o.id) ?? false;
+                      return (
+                        <button
+                          key={o.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          onClick={() => toggle(g.id, o.id, g.type)}
+                          className={clsx(
+                            "pressable flex min-h-14 flex-col items-center justify-center rounded-[var(--radius-sm)] border px-2 py-2 text-center transition-[border-color,background-color,box-shadow] duration-150",
+                            on
+                              ? "border-coffee bg-coffee-tint/60 shadow-[0_0_0_1px_var(--color-coffee)]"
+                              : "border-line bg-paper-raised hover:border-line-strong",
+                          )}
+                        >
+                          <span className={clsx("text-[14.5px] text-ink", on ? "font-semibold" : "font-medium")}>{o.name}</span>
+                          {o.price > 0 && <span className="text-[12.5px] text-ink-soft">+{peso(o.price)}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
                 <div className="mt-3 flex flex-col gap-2">
                   {g.options.map((o) => {
                     const on = selected[g.id]?.has(o.id) ?? false;
@@ -198,6 +229,7 @@ export function CustomizeSheet({
                     );
                   })}
                 </div>
+                )}
               </div>
             ))}
 
