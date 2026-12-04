@@ -1303,3 +1303,86 @@ html:has(dialog:modal) {
   .rewards-band:hover .stamp-empty, .rewards-band:hover .stamp-empty svg { transition-delay: 0ms; }
 }
 
+/*
+  Our Story's value pictures (components/story-visuals). Each waits until it
+  scrolls into view ([data-inview]), plays its moment, then keeps a calm loop.
+  Under reduced motion each shows its finished picture, still.
+*/
+.story-visual {
+  aspect-ratio: 4 / 3;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in srgb, currentColor 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent);
+  transition: translate 320ms var(--ease-out), background-color 260ms ease;
+}
+.story-visual svg * {
+  transform-box: fill-box;
+}
+.sv-fill { transform-origin: 50% 100%; scale: 1 0; }
+.sv-stream { stroke-dasharray: 5 7; opacity: 0; }
+.sv-steam, .sv-pour, .sv-ring, .sv-float { opacity: 0; }
+.sv-steam, .sv-float { transform-origin: center; }
+.sv-heart { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; }
+.sv-pitcher { transform-origin: 0% 100%; rotate: -28deg; opacity: 0; }
+.sv-ring { transform-origin: center; }
+.sv-window { fill: currentColor; fill-opacity: 0.22; }
+
+[data-inview] .sv-stream { animation: sv-flow 0.7s linear infinite, sv-pull 3.2s ease-out forwards; }
+[data-inview] .sv-stream-b { animation-delay: 0.08s, 0.08s; }
+[data-inview] .sv-fill { animation: sv-fill 2.8s var(--ease-out) 0.35s forwards; }
+[data-inview] .sv-steam { animation: sv-steam 3.2s ease-in-out 2.8s infinite; }
+[data-inview] .sv-steam-b { animation-delay: 4.4s; }
+[data-inview] .sv-pitcher { animation: sv-pitcher 6.5s var(--ease-out) infinite; }
+[data-inview] .sv-pour { animation: sv-pour 6.5s ease infinite; }
+[data-inview] .sv-heart { animation: sv-heart 6.5s var(--ease-out) infinite; }
+[data-inview] .sv-ring { animation: sv-ring 3.4s ease-out infinite; }
+[data-inview] .sv-ring-b { animation-delay: 1.7s; }
+[data-inview] .sv-window { animation: sv-light 0.6s ease 0.3s forwards; }
+[data-inview] .sv-window-b { animation-delay: 0.8s; }
+[data-inview] .sv-window-c { animation-delay: 1.3s; }
+[data-inview] .sv-float { animation: sv-float 3.6s ease-in-out 1.6s infinite; }
+
+@keyframes sv-flow { to { stroke-dashoffset: -12; } }
+@keyframes sv-pull { 0% { opacity: 0; } 8%, 78% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sv-fill { to { scale: 1 0.86; } }
+@keyframes sv-steam {
+  0% { opacity: 0; translate: 0 4px; }
+  40% { opacity: 0.55; }
+  100% { opacity: 0; translate: 0 -8px; }
+}
+@keyframes sv-pitcher {
+  0% { opacity: 0; rotate: -28deg; }
+  10%, 52% { opacity: 1; rotate: 0deg; }
+  62%, 100% { opacity: 0; rotate: -28deg; }
+}
+@keyframes sv-pour { 0%, 11% { opacity: 0; } 14%, 50% { opacity: 1; } 56%, 100% { opacity: 0; } }
+@keyframes sv-heart {
+  0%, 13% { stroke-dashoffset: 1; fill-opacity: 0; opacity: 1; }
+  48% { stroke-dashoffset: 0; fill-opacity: 0; }
+  58%, 86% { stroke-dashoffset: 0; fill-opacity: 1; opacity: 1; }
+  97%, 100% { stroke-dashoffset: 0; fill-opacity: 1; opacity: 0; }
+}
+@keyframes sv-ring { 0% { opacity: 0.6; scale: 1; } 100% { opacity: 0; scale: 2.6; } }
+@keyframes sv-light { to { fill: #f2c98b; fill-opacity: 1; } }
+@keyframes sv-float {
+  0% { opacity: 0; translate: 0 6px; }
+  30%, 70% { opacity: 1; }
+  100% { opacity: 0; translate: 0 -8px; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .story-value:hover .story-visual {
+    translate: 0 -4px;
+    background-color: color-mix(in srgb, currentColor 9%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-visual * { animation: none !important; }
+  .sv-fill { scale: 1 0.86; }
+  .sv-heart { stroke-dashoffset: 0; fill-opacity: 1; }
+  .sv-window { fill: #f2c98b; fill-opacity: 1; }
+  .sv-float { opacity: 1; }
+  .story-value:hover .story-visual { translate: none; }
+}

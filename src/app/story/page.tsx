@@ -1,15 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRightIcon,
-  CoffeeBeanIcon,
-  HeartIcon,
-  HandHeartIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Reveal } from "@/components/reveal";
 import { ChatLauncher } from "@/components/chat/chat-launcher";
+import { StoryVisual } from "@/components/story-visuals";
 
 export const metadata = {
   title: "Our Story · Craffé",
@@ -86,16 +82,16 @@ export default function StoryPage() {
               </h2>
             </Reveal>
             <div className="mt-10 grid gap-8 sm:grid-cols-3">
-              {[
-                { icon: <CoffeeBeanIcon size={26} weight="fill" />, title: "Freshly pulled", body: "Espresso shots pulled to order, never sitting around." },
-                { icon: <HandHeartIcon size={26} weight="fill" />, title: "Made by hand", body: "House syrups and creams, mixed by baristas who care." },
-                { icon: <HeartIcon size={26} weight="fill" />, title: "For the 'hood", body: "Fair prices and a friendly counter for our neighbors." },
-              ].map((v, i) => (
-                <Reveal key={v.title} delay={i * 0.08}>
-                  <span className="grid size-12 place-items-center rounded-full bg-coffee text-paper">
-                    {v.icon}
-                  </span>
-                  <h3 className="mt-4 text-[18px] font-semibold">{v.title}</h3>
+              {(
+                [
+                  { visual: "pulled", title: "Freshly pulled", body: "Espresso shots pulled to order, never sitting around." },
+                  { visual: "poured", title: "Made by hand", body: "House syrups and creams, mixed by baristas who care." },
+                  { visual: "neighbourhood", title: "For the 'hood", body: "Fair prices and a friendly counter for our neighbors." },
+                ] as const
+              ).map((v, i) => (
+                <Reveal key={v.title} delay={i * 0.08} className="story-value">
+                  <StoryVisual kind={v.visual} />
+                  <h3 className="mt-5 text-[18px] font-semibold">{v.title}</h3>
                   <p className="mt-1.5 text-[15px] leading-relaxed text-paper/70">
                     {v.body}
                   </p>
