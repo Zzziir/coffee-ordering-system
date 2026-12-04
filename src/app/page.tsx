@@ -9,7 +9,6 @@ import {
   QrCodeIcon,
   GiftIcon,
   MapPinIcon,
-  StarIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
@@ -113,17 +112,26 @@ export default async function HomePage() {
                 Our story
               </Link>
             </div>
-            <div className="mt-8 flex items-center gap-3" style={rise(280)}>
-              <div className="flex text-coffee">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <StarIcon key={i} size={17} weight="fill" />
-                ))}
-              </div>
-              <p className="text-[14px] text-ink-soft">
-                Loved by <span className="font-semibold text-ink">3,000+</span>{" "}
-                regulars across our branches
-              </p>
-            </div>
+            {/* Live, and always true: whether each branch is open right now.
+                It answers the first real question ("can I go now?"). */}
+            <ul className="mt-8 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6" style={rise(280)}>
+              {BRANCH_LIST.map((branch) => {
+                const status = openStatusLabel(branch);
+                const open = status.startsWith("Open until");
+                return (
+                  <li key={branch.id} className="flex items-center gap-2.5 text-[14.5px] text-ink-soft">
+                    <span className="relative flex size-2.5 shrink-0">
+                      {open && <span className="absolute inline-flex size-full animate-ping rounded-full bg-ready opacity-50 motion-reduce:animate-none" />}
+                      <span className={clsx("relative inline-flex size-2.5 rounded-full", open ? "bg-ready" : "bg-line-strong")} />
+                    </span>
+                    <span>
+                      <span className="font-semibold text-ink">{branch.name}</span>{" "}
+                      {status.charAt(0).toLowerCase() + status.slice(1)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
 
           {/* Hero image */}
@@ -138,18 +146,6 @@ export default async function HomePage() {
                 sizes="(max-width: 1024px) 100vw, 600px"
                 className="object-cover"
               />
-            </div>
-            {/* floating badge */}
-            <div className="absolute -bottom-4 -left-3 flex items-center gap-3 rounded-2xl border border-line bg-paper-raised/95 px-4 py-3 shadow-[var(--shadow-pop)] backdrop-blur-sm sm:-left-6">
-              <span className="grid size-10 place-items-center rounded-full bg-coffee-tint text-coffee">
-                <QrCodeIcon size={22} weight="regular" />
-              </span>
-              <div>
-                <p className="text-[14px] font-semibold leading-tight text-ink">
-                  Order in 3 taps
-                </p>
-                <p className="text-[12.5px] text-ink-soft">No line, no wait</p>
-              </div>
             </div>
           </div>
         </section>
