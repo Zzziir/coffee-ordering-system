@@ -132,7 +132,8 @@ export default async function AdminInquiriesPage({
               .
             </EmptyState>
           ) : (
-            <ul className="flex flex-col gap-4">
+            // One inbox: rows split by hairlines rather than each in a card.
+            <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-lg)] border border-line bg-paper-raised">
               {page.rows.map((i) => (
                 <InquiryCard key={i.id} inquiry={i} />
               ))}
@@ -156,23 +157,18 @@ function InquiryCard({ inquiry: i }: { inquiry: Inquiry }) {
   const Icon = franchise ? HandshakeIcon : ConfettiIcon;
 
   return (
-    <li
-      className={clsx(
-        "quiet-hover rounded-[var(--radius-lg)] border bg-paper-raised p-5",
-        i.status === "closed" ? "border-line opacity-70" : "border-line",
-      )}
-    >
+    <li className={clsx("relative px-5 py-5 transition-colors hover:bg-paper-sunk/40 sm:px-6", i.status === "closed" && "opacity-65")}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-full bg-coffee-tint/70 text-coffee">
-            <Icon size={18} weight="fill" />
-          </span>
-          <div>
-            <p className="text-[15px] font-semibold text-ink">{i.name}</p>
-            <p className="text-[12.5px] font-medium uppercase tracking-wide text-ink-faint">
-              {franchise ? "Franchise" : "Event cart"} · {stamp.format(i.createdAt)}
-            </p>
-          </div>
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 text-[15.5px] font-semibold text-ink">
+            {/* New is the one to act on, so only it is marked. */}
+            {i.status === "new" && <span aria-label="New" className="size-2 shrink-0 rounded-full bg-coffee" />}
+            {i.name}
+          </p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-ink-faint">
+            <Icon size={14} weight="regular" aria-hidden className="text-coffee" />
+            {franchise ? "Franchise" : "Event cart"} · {stamp.format(i.createdAt)}
+          </p>
         </div>
         <StatusControl id={i.id} name={i.name} status={i.status} />
       </div>
