@@ -6,7 +6,7 @@ import { BranchSwitch } from "@/components/branch-switch";
 import { StaffQueue } from "@/components/staff-queue";
 import { ToastProvider } from "@/components/toast";
 import { ViewSwitch } from "@/components/view-switch";
-import { AnimatedThemeToggler } from "@/components/animated-theme-toggler";
+import { LightCord } from "@/components/light-cord";
 import { ensureDemoSeed, listActiveOrders } from "@/lib/store";
 import { getBranch, isBranchId } from "@/lib/branches";
 import { canAccessBranch, getStaffMember, isAdmin, landingPath } from "@/lib/staff";
@@ -66,7 +66,7 @@ export default async function StaffBranchPage({
               <span className="sr-only sm:not-sr-only">Live</span>
             </span>
             {isAdmin(staff) && <ViewSwitch current="staff" staffHref={landingPath(staff)} />}
-            <AnimatedThemeToggler />
+            <LightCord length="short" />
             <SignOutButton name={staff.name} />
           </div>
         </div>

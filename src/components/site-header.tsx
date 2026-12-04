@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CaretLeftIcon, BagIcon } from "@phosphor-icons/react";
 import { Wordmark } from "./brand";
 import { useCart } from "./cart-provider";
-import { AnimatedThemeToggler } from "./animated-theme-toggler";
+import { LightCord } from "@/components/light-cord";
 import { clsx } from "@/lib/clsx";
 import { StackLink } from "@/components/stack-navigation";
 
@@ -64,7 +64,7 @@ export function SiteHeader({
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
-          <AnimatedThemeToggler />
+          <LightCord />
           {showBag && (
             <Link
               href="/cart"

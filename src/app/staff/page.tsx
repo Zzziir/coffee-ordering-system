@@ -4,7 +4,7 @@ import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { Wordmark } from "@/components/brand";
 import { BRANCH_LIST, branchFullName, openStatusLabel } from "@/lib/branches";
 import { ViewSwitch } from "@/components/view-switch";
-import { AnimatedThemeToggler } from "@/components/animated-theme-toggler";
+import { LightCord } from "@/components/light-cord";
 import { getStaffMember, isAdmin, landingPath } from "@/lib/staff";
 import { SignOutButton } from "./sign-out-button";
 
@@ -31,7 +31,7 @@ export default async function StaffIndexPage() {
           </div>
           <div className="flex items-center gap-3">
             {isAdmin(staff) && <ViewSwitch current="staff" staffHref={landingPath(staff)} />}
-            <AnimatedThemeToggler />
+            <LightCord length="short" />
             <SignOutButton name={staff.name} />
           </div>
         </div>

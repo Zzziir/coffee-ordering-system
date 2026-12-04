@@ -10,7 +10,7 @@ import { useCart } from "./cart-provider";
 import { BranchChip } from "./branch-picker";
 import { useAccountNav } from "./use-account-nav";
 import { InstallPrompt } from "./pwa/install-prompt";
-import { AnimatedThemeToggler } from "./animated-theme-toggler";
+import { LightCord } from "@/components/light-cord";
 import { clsx } from "@/lib/clsx";
 import { Sheet } from "./sheet";
 
@@ -82,7 +82,7 @@ export function SiteNav() {
 
           {/* Theme toggle sits on every breakpoint so it's reachable without
               opening the mobile menu. */}
-          <AnimatedThemeToggler />
+          <LightCord />
 
           <Link
             href="/cart"

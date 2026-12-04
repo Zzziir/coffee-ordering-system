@@ -2,7 +2,7 @@ import Image from "next/image";
 import { CaretLeftIcon } from "@phosphor-icons/react/dist/ssr";
 import { clsx } from "@/lib/clsx";
 import { Wordmark } from "./brand";
-import { AnimatedThemeToggler } from "./animated-theme-toggler";
+import { LightCord } from "./light-cord";
 import { StackLink } from "./stack-navigation";
 
 export type AuthPhoto = {
@@ -57,9 +57,9 @@ export function AuthShell({
 
           {/* On a phone the controls sit on the photo; bright shots need more shade under them. */}
           <div aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 to-transparent lg:hidden" />
-          <div className="absolute inset-x-0 top-0 flex h-16 items-center justify-between px-3 text-white lg:hidden">
+          <div data-cord-ceiling className="absolute inset-x-0 top-0 flex h-16 items-center justify-between px-3 text-white lg:hidden">
             <Brand back={back} badge={badge} onPhoto />
-            <AnimatedThemeToggler className="bg-black/20 text-white! backdrop-blur-md hover:bg-black/30!" />
+            <LightCord onPhoto />
           </div>
 
           <figcaption className="absolute inset-x-0 bottom-0 hidden p-10 text-white lg:block xl:p-12">
@@ -76,7 +76,7 @@ export function AuthShell({
       <div className="relative z-10 -mt-7 flex flex-1 flex-col rounded-t-[28px] bg-paper lg:mt-0 lg:min-h-[100dvh] lg:rounded-none">
         <header className="hidden h-20 shrink-0 items-center justify-between px-10 lg:flex">
           <Brand back={back} badge={badge} />
-          <AnimatedThemeToggler />
+          <LightCord />
         </header>
         <main className="flex flex-1 justify-center px-5 pb-12 pt-8 sm:px-8 lg:items-center lg:px-10 lg:pb-16 lg:pt-4">
           <div className="auth-rise w-full max-w-[400px]">{children}</div>

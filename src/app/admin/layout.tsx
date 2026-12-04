@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PlusIcon } from "@phosphor-icons/react/dist/ssr";
 import { Wordmark } from "@/components/brand";
 import { ViewSwitch } from "@/components/view-switch";
-import { AnimatedThemeToggler } from "@/components/animated-theme-toggler";
+import { LightCord } from "@/components/light-cord";
 import { FlashToast } from "@/components/flash-toast";
 import { ToastProvider } from "@/components/toast";
 import { getCustomer } from "@/lib/customer";
@@ -67,7 +67,7 @@ export default async function AdminLayout({
                 <span className="hidden sm:inline">Log order</span>
               </Link>
               <ViewSwitch current="admin" staffHref={landingPath(staff)} />
-              <AnimatedThemeToggler />
+              <LightCord length="short" />
               <SignOutButton name={staff.name} />
             </div>
           </div>
