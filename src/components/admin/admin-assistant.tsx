@@ -37,6 +37,7 @@ const SUGGESTIONS = [
 export function AdminAssistant() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const compact = useCompactWhileScrolling();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -89,11 +90,22 @@ export function AdminAssistant() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Ask about your shop"
-          className="pressable fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-14 items-center gap-2 rounded-full bg-ink px-4 text-paper shadow-[var(--shadow-pop)] sm:right-5 sm:pr-5"
+          className={clsx(
+            "pressable fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-14 items-center rounded-full bg-ink px-4 text-paper shadow-[var(--shadow-pop)] transition-[padding] duration-300 ease-[var(--ease-out)] sm:right-5",
+            !compact && "sm:pr-5",
+          )}
         >
           <SparkleIcon size={22} weight="fill" aria-hidden />
-          <span className="hidden text-[15px] font-semibold sm:inline">
-            Ask about your shop
+          {/* While the page scrolls the label folds away, so the button covers
+              as little as possible; it opens again once scrolling stops. */}
+          <span
+            aria-hidden
+            className={clsx(
+              "hidden overflow-hidden transition-[grid-template-columns,opacity] duration-300 ease-[var(--ease-out)] sm:grid",
+              compact ? "grid-cols-[0fr] opacity-0" : "grid-cols-[1fr] opacity-100",
+            )}
+          >
+            <span className="min-w-0 whitespace-nowrap pl-2 text-[15px] font-semibold">Ask about your shop</span>
           </span>
         </button>
       )}
@@ -234,4 +246,30 @@ export function AdminAssistant() {
       </Sheet>
     </>
   );
+}
+
+/** True while the page is scrolling, and for a moment after it stops. */
+function useCompactWhileScrolling(settleMs = 700) {
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let isCompact = false;
+    const onScroll = () => {
+      if (!isCompact) {
+        isCompact = true;
+        setCompact(true);
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        isCompact = false;
+        setCompact(false);
+      }, settleMs);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [settleMs]);
+  return compact;
 }
