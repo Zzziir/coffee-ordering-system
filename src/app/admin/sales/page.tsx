@@ -1,10 +1,6 @@
 import Link from "next/link";
 import {
   ArrowRightIcon,
-  BasketIcon,
-  ReceiptIcon,
-  TagIcon,
-  TrendUpIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { listOrders, type AdminOrder } from "@/lib/admin-orders";
 import {
@@ -31,7 +27,7 @@ import { CHANNEL_LABEL, PAYMENT_LABEL, type BranchId, type OrderChannel, type Pa
 import { ColumnChart, RankBars, RushHeatmap, type RankRow } from "@/components/admin/charts";
 import { hrefWith, percent, plural, shortDay } from "@/components/admin/format";
 import { FilterSelect, type SelectOption } from "@/components/admin/filter-select";
-import { EmptyState, FilterPills, Panel, StatTile, StickyHeader } from "@/components/admin/report-ui";
+import { EmptyState, FilterPills, Panel, StatSummary, StickyHeader } from "@/components/admin/report-ui";
 
 export const dynamic = "force-dynamic";
 
@@ -178,38 +174,21 @@ export default async function AdminSalesPage({
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile
-          icon={<TrendUpIcon size={20} weight="fill" />}
-          label="Revenue"
-          value={peso(totals.revenue)}
-          delta={change(totals.revenue, before?.revenue)}
-          versus={versus}
-          sub={RANGE_LABEL[rangeKey]}
-        />
-        <StatTile
-          icon={<ReceiptIcon size={20} weight="fill" />}
-          label="Orders"
-          value={totals.orders.toLocaleString("en-PH")}
-          delta={change(totals.orders, before?.orders)}
-          versus={versus}
-          sub={RANGE_LABEL[rangeKey]}
-        />
-        <StatTile
-          icon={<TagIcon size={20} weight="fill" />}
-          label="Average order"
-          value={peso(totals.aov)}
-          delta={change(totals.aov, before?.aov)}
-          versus={versus}
-          sub="per paid order"
-        />
-        <StatTile
-          icon={<BasketIcon size={20} weight="fill" />}
-          label="Items per order"
-          value={totals.itemsPerOrder.toFixed(1)}
-          sub={`${plural(totals.items, "item")} sold`}
-        />
-      </div>
+      {/* Revenue is what this page is opened for, so it leads. */}
+      <StatSummary
+        lead={{
+          label: rangeKey === "all" ? "Revenue, all time" : `Revenue, last ${RANGE_LABEL[rangeKey]}`,
+          value: peso(totals.revenue),
+          delta: change(totals.revenue, before?.revenue),
+          versus,
+          sub: plural(totals.orders, "paid order"),
+        }}
+        rest={[
+          { label: "Orders", value: totals.orders.toLocaleString("en-PH"), delta: change(totals.orders, before?.orders), versus: "", sub: RANGE_LABEL[rangeKey] },
+          { label: "Average order", value: peso(totals.aov), delta: change(totals.aov, before?.aov), versus: "", sub: "per paid order" },
+          { label: "Items per order", value: totals.itemsPerOrder.toFixed(1), sub: `${plural(totals.items, "item")} sold` },
+        ]}
+      />
 
       {current.length === 0 ? (
         <EmptyState title="No paid orders in this view.">
@@ -221,12 +200,10 @@ export default async function AdminSalesPage({
         </EmptyState>
       ) : (
         <>
-          <Panel
-            title="Revenue over time"
-            hint={series.bucket === "week" ? "Each bar is one week" : "Each bar is one day"}
-          >
+          <Panel plain className="border-t-0 pt-0" title={revenueStory(change(totals.revenue, before?.revenue), RANGE_LABEL[rangeKey])} hint={peakHint(series)}>
             <ColumnChart
               label="Revenue over time"
+              peakLabel={series.bucket === "week" ? "Busiest week" : "Busiest day"}
               format={peso}
               points={series.points.map((point) => ({
                 label: shortDay(point.day),
@@ -238,13 +215,13 @@ export default async function AdminSalesPage({
           </Panel>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Panel title="Where sales came from" hint="Bazaar sales are counted apart from the stores">
+            <Panel plain title="Where sales came from" hint="Bazaar sales are counted apart from the stores">
               <RankBars rows={sliceRows(bySource)} empty="No sales yet." />
             </Panel>
-            <Panel title="How customers paid">
+            <Panel plain title="How customers paid">
               <RankBars rows={sliceRows(byPayment)} empty="No sales yet." />
             </Panel>
-            <Panel title="Top sellers" hint="By units sold">
+            <Panel plain title="Top sellers" hint="By units sold">
               <RankBars
                 rows={items.slice(0, TOP_ROWS).map((item) => ({
                   key: item.itemId,
@@ -256,7 +233,7 @@ export default async function AdminSalesPage({
                 empty="No sales yet."
               />
             </Panel>
-            <Panel title="Menu categories" hint="Share of item revenue">
+            <Panel plain title="Menu categories" hint="Share of item revenue">
               <RankBars
                 rows={categories.slice(0, TOP_ROWS).map((c) => ({
                   key: c.id,
@@ -270,15 +247,16 @@ export default async function AdminSalesPage({
             </Panel>
           </div>
 
-          <Panel title="When the rush hits" hint="Orders by weekday and hour">
+          <Panel plain title="When the rush hits" hint="Orders by weekday and hour">
             <RushHeatmap grid={rushGrid(current)} rowLabels={WEEKDAYS} />
           </Panel>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Panel title="How orders were taken">
+            <Panel plain title="How orders were taken">
               <RankBars rows={sliceRows(byChannel)} empty="No sales yet." />
             </Panel>
             <Panel
+              plain
               title="Add-ons and rewards"
               hint={`${percent(addOns.attachRate)} of items sold carried a paid add-on`}
             >
@@ -308,4 +286,26 @@ export default async function AdminSalesPage({
       )}
     </div>
   );
+}
+
+/**
+ * The chart's title, saying what it shows rather than what it is: the change
+ * against the period before, from the same figures as the numbers above.
+ */
+function revenueStory(delta: number | null, range: string): string {
+  if (delta === null) return "Revenue over time";
+  const pct = Math.round(Math.abs(delta) * 100);
+  if (pct === 0) return `Revenue is level with the previous ${range}`;
+  return `Revenue is ${delta > 0 ? "up" : "down"} ${pct}% on the previous ${range}`;
+}
+
+/** What each bar is, and the busiest one by name. */
+function peakHint(series: { bucket: string; points: { day: string; revenue: number }[] }): string {
+  const unit = series.bucket === "week" ? "week" : "day";
+  const best = series.points.reduce<{ day: string; revenue: number } | null>(
+    (top, point) => (!top || point.revenue > top.revenue ? point : top),
+    null,
+  );
+  const each = `Each bar is one ${unit}`;
+  return best && best.revenue > 0 ? `${each}. Busiest: ${shortDay(best.day)}, ${peso(best.revenue)}` : each;
 }

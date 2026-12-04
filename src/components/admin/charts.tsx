@@ -67,11 +67,12 @@ function YAxis({ top, format }: { top: number; format: (value: number) => string
   );
 }
 
-function GridLines() {
+/** Guide lines behind a chart. `quiet` keeps only the baseline. */
+function GridLines({ quiet = false }: { quiet?: boolean }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 flex flex-col justify-between">
-      <span className="h-px bg-line/70" />
-      <span className="h-px bg-line/70" />
+      <span className={clsx("h-px", quiet ? "bg-transparent" : "bg-line/70")} />
+      <span className={clsx("h-px", quiet ? "bg-transparent" : "bg-line/70")} />
       <span className="h-px bg-line-strong" />
     </div>
   );
@@ -103,20 +104,24 @@ export function ColumnChart({
   points,
   format,
   label,
+  peakLabel,
 }: {
   points: ChartPoint[];
   format: (value: number) => string;
   /** What the chart shows, for screen readers. */
   label: string;
+  /** Names the tallest bar on the chart ("Busiest day"); the others soften. */
+  peakLabel?: string;
 }) {
   const top = niceCeil(Math.max(...points.map((p) => p.value), 0));
+  const peak = peakLabel ? points.reduce((best, p, i) => (p.value > points[best]!.value ? i : best), 0) : -1;
 
   return (
     <figure aria-label={label}>
       <div className="flex">
         <YAxis top={top} format={format} />
         <div className={clsx(PLOT_HEIGHT, "relative min-w-0 flex-1")}>
-          <GridLines />
+          <GridLines quiet={peak >= 0} />
           <div className="absolute inset-0 flex items-end">
             {points.map((point, i) => (
               <div
@@ -125,8 +130,13 @@ export function ColumnChart({
                 aria-label={`${point.title}: ${point.detail.join(", ")}`}
                 className="group relative flex h-full min-w-0 flex-1 items-end justify-center rounded-[var(--radius-xs)] outline-none hover:bg-coffee-tint/40 focus-visible:bg-coffee-tint/60"
               >
+                {i === peak && (
+                  <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold text-coffee-deep" style={{ bottom: `calc(${(point.value / top) * 100}% + 6px)` }}>
+                    {peakLabel}
+                  </span>
+                )}
                 <span
-                  className="w-full max-w-6 rounded-t-[4px] bg-coffee"
+                  className={clsx("w-full max-w-6 rounded-t-[4px] bg-coffee", peak >= 0 && i !== peak && "opacity-55")}
                   style={{
                     height: `${(point.value / top) * 100}%`,
                     // A day with sales never rounds down to an invisible bar.

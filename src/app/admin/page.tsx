@@ -1,10 +1,6 @@
 import Link from "next/link";
 import {
   ArrowRightIcon,
-  CoffeeIcon,
-  ReceiptIcon,
-  TrendUpIcon,
-  UsersIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { listOrders } from "@/lib/admin-orders";
 import { peso } from "@/lib/menu";
@@ -15,13 +11,12 @@ import {
   RowArrow,
   RowHeader,
   RowLink,
-  StatTile,
+  StatSummary,
   TableShell,
   Th,
   rowLinkClass,
   tableHeadClass,
 } from "@/components/admin/report-ui";
-import { Spotlight } from "@/components/admin/spotlight";
 
 export const dynamic = "force-dynamic";
 
@@ -79,6 +74,7 @@ export default async function AdminOverviewPage() {
         ]
       : []),
   ];
+  const sourceTotal = bySource.reduce((sum, source) => sum + source.revenue, 0);
 
   return (
     <div className="flex flex-col gap-8">
@@ -93,33 +89,20 @@ export default async function AdminOverviewPage() {
         </p>
       </div>
 
-      {/* Headline stats */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile
-          icon={<TrendUpIcon size={20} weight="fill" />}
-          label="Sales today"
-          value={peso(revenueOf(paidToday))}
-          sub={`${paidToday.length} ${paidToday.length === 1 ? "order" : "orders"}`}
-        />
-        <StatTile
-          icon={<ReceiptIcon size={20} weight="fill" />}
-          label="Last 7 days"
-          value={peso(revenueOf(paid7))}
-          sub={`${paid7.length} ${paid7.length === 1 ? "order" : "orders"}`}
-        />
-        <StatTile
-          icon={<CoffeeIcon size={20} weight="fill" />}
-          label="All-time sales"
-          value={peso(revenueOf(paid))}
-          sub={`${paid.length} paid`}
-        />
-        <StatTile
-          icon={<UsersIcon size={20} weight="fill" />}
-          label="In progress"
-          value={String(activeCount)}
-          sub="not yet picked up"
-        />
-      </div>
+      {/* Sales today is what Overview is opened for, so it leads; the rest
+          step down beside it. */}
+      <StatSummary
+        lead={{
+          label: "Sales today",
+          value: peso(revenueOf(paidToday)),
+          sub: `${paidToday.length} ${paidToday.length === 1 ? "order" : "orders"} so far`,
+        }}
+        rest={[
+          { label: "Last 7 days", value: peso(revenueOf(paid7)), sub: `${paid7.length} ${paid7.length === 1 ? "order" : "orders"}` },
+          { label: "All-time", value: peso(revenueOf(paid)), sub: `${paid.length} paid` },
+          { label: "In progress", value: String(activeCount), sub: "not picked up" },
+        ]}
+      />
 
       {/* Recent orders get the wide column; where sales came from and what
           sold sit beside them, so on a laptop no row stretches the full width
@@ -192,31 +175,27 @@ export default async function AdminOverviewPage() {
         <div className="flex flex-col gap-6">
           <section>
             <h2 className="text-[15px] font-semibold text-ink">Where sales came from</h2>
-            <div className="mt-3 flex flex-col gap-2.5">
+            <ul className="mt-2 divide-y divide-line border-t border-line">
               {bySource.map(({ key, name, revenue, count, href }) => (
-                <Link
-                  key={key}
-                  href={href}
-                  className="lift-card flex items-center gap-4 rounded-[var(--radius-md)] border border-line bg-paper-raised px-4 py-3.5"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-semibold text-ink">{name}</p>
-                    <p className="text-[12.5px] text-ink-soft">
-                      {count} {count === 1 ? "order" : "orders"}
-                    </p>
-                  </div>
-                  <p className="text-[16px] font-semibold tabular-nums text-ink">
-                    {peso(revenue)}
-                  </p>
-                  <ArrowRightIcon
-                    size={16}
-                    weight="bold"
-                    aria-hidden
-                    className="lift-arrow -ml-1 shrink-0 text-coffee"
-                  />
-                </Link>
+                <li key={key}>
+                  <Link href={href} className="tap-dim group flex items-center gap-4 py-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-baseline justify-between gap-3">
+                        <span className="text-[15px] font-semibold text-ink">{name}</span>
+                        <span className="text-[15px] font-semibold tabular-nums text-ink">{peso(revenue)}</span>
+                      </p>
+                      <p className="text-[12.5px] text-ink-soft">
+                        {count} {count === 1 ? "order" : "orders"}
+                      </p>
+                      <span aria-hidden className="mt-2 block h-[3px] overflow-hidden rounded-full bg-paper-sunk">
+                        <span className="block h-full rounded-full bg-coffee" style={{ width: `${sourceTotal ? (revenue / sourceTotal) * 100 : 0}%` }} />
+                      </span>
+                    </div>
+                    <ArrowRightIcon size={15} weight="bold" aria-hidden className="shrink-0 text-ink-faint transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-coffee" />
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
 
           <section>
@@ -224,20 +203,14 @@ export default async function AdminOverviewPage() {
             {topItems.length === 0 ? (
               <p className="mt-3 text-[14px] text-ink-soft">No sales yet.</p>
             ) : (
-              <ol className="mt-3 flex flex-col gap-2">
+              <ol className="mt-2 divide-y divide-line border-t border-line">
                 {topItems.map((item, i) => (
-                  <li key={item.name}>
-                    <Spotlight className="flex items-center gap-3 rounded-[var(--radius-md)] border border-line bg-paper-raised px-4 py-3">
-                      <span className="spot-rank grid size-7 shrink-0 place-items-center rounded-full bg-coffee-tint/70 text-[13px] font-bold text-coffee">
-                        {i + 1}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-[14.5px] font-medium text-ink">
-                        {item.name}
-                      </span>
-                      <span className="shrink-0 text-[13px] tabular-nums text-ink-soft">
-                        {item.qty} sold · {peso(item.revenue)}
-                      </span>
-                    </Spotlight>
+                  <li key={item.name} className="flex items-center gap-3 py-2.5">
+                    <span className="w-5 shrink-0 text-[13px] font-semibold tabular-nums text-ink-faint">{i + 1}</span>
+                    <span className="min-w-0 flex-1 truncate text-[14.5px] font-medium text-ink">{item.name}</span>
+                    <span className="shrink-0 text-[13px] tabular-nums text-ink-soft">
+                      {item.qty} sold · {peso(item.revenue)}
+                    </span>
                   </li>
                 ))}
               </ol>
