@@ -11,6 +11,7 @@ import { getCustomer } from "@/lib/customer";
 import { getStaffMember, isAdmin, landingPath } from "@/lib/staff";
 import { SignOutButton } from "../staff/sign-out-button";
 import { AdminNav } from "./admin-nav";
+import { AdminAssistant } from "@/components/admin/admin-assistant";
 import { ADMIN_CONTAINER } from "@/components/admin/container";
 import { clsx } from "@/lib/clsx";
 
@@ -73,7 +74,10 @@ export default async function AdminLayout({
         <Suspense>
           <FlashToast />
         </Suspense>
-        <main className={clsx(ADMIN_CONTAINER, "flex-1 py-6 lg:py-8")}>{children}</main>
+        {/* Bottom room for the assistant button, so it never sits on a
+            page's last row. */}
+        <main className={clsx(ADMIN_CONTAINER, "flex-1 pb-24 pt-6 lg:pt-8")}>{children}</main>
+        <AdminAssistant />
       </ToastProvider>
     </div>
   );
