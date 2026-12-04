@@ -62,17 +62,17 @@ export default async function HomePage() {
         <section className="mx-auto grid max-w-[1280px] items-center gap-10 px-5 pb-8 pt-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:pb-16 lg:pt-16">
           <div>
             <span
-              className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-paper-raised px-3.5 py-1.5 text-[13px] font-medium text-ink-soft"
+              className="hero-chip inline-flex items-center gap-2 rounded-full border border-line-strong bg-paper-raised px-3.5 py-1.5 text-[13px] font-medium text-ink-soft"
               style={rise(0)}
             >
-              <CupMark className="size-3.5 text-coffee" />
+              <CupMark className="hero-chip-cup size-3.5 text-coffee" />
               {BRANCH_LIST.length} branches · Makati &amp; Bulacan
             </span>
             {/* The heading carries the real sentence; the reveal spans inside
                 are hidden from assistive tech and animate per character. */}
             <h1
               aria-label={`${HEADLINE.top} ${HEADLINE.accent}${HEADLINE.tail}`}
-              className="mt-5 text-[clamp(3rem,7vw,5.25rem)] font-bold leading-[0.95] tracking-tight text-ink"
+              className="hero-title mt-5 text-[clamp(3rem,7vw,5.25rem)] font-bold leading-[0.95] tracking-tight text-ink"
             >
               <DiaTextReveal text={HEADLINE.top} delay={70} />
               <br />
@@ -158,8 +158,8 @@ export default async function HomePage() {
               { icon: <CreditCardIcon size={26} />, title: "Pay ahead", body: "GCash, card, or cash. Settle up before you even arrive." },
               { icon: <CoffeeIcon size={26} />, title: "Made fresh", body: "We start once you order, so it's hot (or ice-cold) and ready." },
             ].map((v) => (
-              <div key={v.title} className="flex flex-col gap-2 p-6 lg:p-8">
-                <span className="text-coffee">{v.icon}</span>
+              <div key={v.title} className="value-cell flex flex-col gap-2 p-6 lg:p-8">
+                <span className="value-icon grid size-12 place-items-center rounded-full bg-coffee-tint/60 text-coffee">{v.icon}</span>
                 <h3 className="mt-1 text-[17px] font-semibold text-ink">{v.title}</h3>
                 <p className="text-[14.5px] leading-relaxed text-ink-soft">{v.body}</p>
               </div>
@@ -283,7 +283,7 @@ export default async function HomePage() {
 
         {/* ---------- Rewards band ---------- */}
         <section className="mx-auto max-w-[1280px] px-5 lg:px-8">
-          <Reveal className="overflow-hidden rounded-[var(--radius-xl)] border border-line bg-coffee-tint">
+          <Reveal className="rewards-band overflow-hidden rounded-[var(--radius-xl)] border border-line bg-coffee-tint">
             <div className="grid items-center gap-8 p-8 lg:grid-cols-[1.3fr_1fr] lg:p-14">
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full bg-paper-raised px-3.5 py-1.5 text-[13px] font-medium text-coffee-deep">
@@ -315,11 +315,16 @@ export default async function HomePage() {
                   return (
                     <div
                       key={i}
+                      // Hovering the band stamps the card one cup at a time,
+                      // ending on the free drink.
+                      style={{ "--i": i - 2 } as React.CSSProperties}
                       className={clsx(
-                        "grid aspect-square place-items-center rounded-full border",
+                        "stamp grid aspect-square place-items-center rounded-full border",
                         gifted
-                          ? "border-transparent bg-coffee text-paper"
-                          : "border-coffee/30 bg-paper-raised/60 text-coffee",
+                          ? "stamp-gifted border-transparent bg-coffee text-paper"
+                          : isReward
+                            ? "stamp-reward border-coffee/30 bg-paper-raised/60 text-coffee"
+                            : "stamp-empty border-coffee/30 bg-paper-raised/60 text-coffee",
                       )}
                     >
                       {isReward ? (
@@ -342,7 +347,7 @@ export default async function HomePage() {
         {/* ---------- Visit / final CTA ---------- */}
         <section className="mx-auto max-w-[1280px] px-5 py-16 lg:px-8 lg:py-24">
           <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            <Reveal className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-xl)] shadow-[var(--shadow-card)]">
+            <Reveal className="hover-zoom relative aspect-[4/3] overflow-hidden rounded-[var(--radius-xl)] shadow-[var(--shadow-card)]">
               <Image
                 src="/brand/sign-dusk.jpg"
                 alt="The glowing Craffé sign at dusk"
@@ -357,20 +362,28 @@ export default async function HomePage() {
               </h2>
               <div className="mt-6 flex flex-col gap-4">
                 {BRANCH_LIST.map((branch) => (
-                  <p key={branch.id} className="flex items-start gap-3 text-[16px] text-ink">
-                    <MapPinIcon size={22} weight="fill" className="mt-0.5 shrink-0 text-coffee" />
-                    <span>
-                      {branchFullName(branch)}
+                  <a
+                    key={branch.id}
+                    href={branch.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Directions to ${branchFullName(branch)} (opens Google Maps)`}
+                    className="visit-row tap-dim -mx-3 flex items-start gap-3 rounded-[var(--radius-md)] px-3 py-2 text-[16px] text-ink"
+                  >
+                    <MapPinIcon size={22} weight="fill" className="visit-pin mt-0.5 shrink-0 text-coffee" />
+                    <span className="min-w-0 flex-1">
+                      <span className="visit-name">{branchFullName(branch)}</span>
                       <span className="block text-[14.5px] text-ink-soft">
                         {branchAddress(branch)} · {openStatusLabel(branch)}
                       </span>
                     </span>
-                  </p>
+                    <ArrowUpRightIcon size={16} weight="bold" aria-hidden className="visit-go mt-1 shrink-0 text-coffee" />
+                  </a>
                 ))}
                 <p className="flex items-start gap-3 text-[15px] text-ink-soft">
                   <ClockIcon size={22} weight="fill" className="mt-0.5 shrink-0 text-coffee" />
                   Full hours for every branch are on the{" "}
-                  <Link href="/contact" className="tap-dim font-medium text-coffee underline-offset-2 hover:underline">
+                  <Link href="/contact" className="grow-underline tap-dim font-medium text-coffee">
                     contact page
                   </Link>
                   .

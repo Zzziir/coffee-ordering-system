@@ -44,8 +44,8 @@ export function SiteNav() {
     <>
     <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur-md">
       <nav className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-4 px-5 lg:px-8">
-        <Link href="/" aria-label="Craffé home" className="pressable tap-44 shrink-0">
-          <Wordmark className="text-[20px] text-ink" />
+        <Link href="/" aria-label="Craffé home" className="wordmark-wave pressable tap-44 shrink-0">
+          <Wordmark wave className="text-[20px] text-ink" />
         </Link>
 
         {/* Desktop links — a centred flex-1 column so they live in the gap

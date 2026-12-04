@@ -40,8 +40,8 @@ function BranchOptions({
             <button
               onClick={() => onPick(branch.id)}
               className={clsx(
-                "pressable flex w-full items-center gap-3 rounded-[var(--radius-md)] border p-4 text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
-                active ? "border-coffee bg-coffee-tint/60" : "border-line bg-paper-raised",
+                "branch-option pressable flex w-full items-center gap-3 rounded-[var(--radius-md)] border p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-coffee focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
+                active ? "is-active border-coffee bg-coffee-tint/60" : "border-line bg-paper-raised",
               )}
             >
               <span className="min-w-0 flex-1">
@@ -68,7 +68,7 @@ function BranchOptions({
               </span>
               <span
                 className={clsx(
-                  "grid size-5 shrink-0 place-items-center rounded-full border transition-colors",
+                  "branch-option-radio grid size-5 shrink-0 place-items-center rounded-full border transition-colors",
                   active ? "border-coffee bg-coffee text-paper-raised" : "border-line-strong",
                 )}
               >
@@ -204,9 +204,9 @@ export function BranchChip() {
             <button
               onClick={close}
               aria-label="Close"
-              className="pressable -mr-2.5 -mt-2 grid size-11 place-items-center rounded-full text-ink-soft hover:bg-paper-sunk"
+              className="sheet-close pressable -mr-2.5 -mt-2 grid size-11 place-items-center rounded-full text-ink-soft transition-colors hover:bg-paper-sunk hover:text-ink"
             >
-              <XIcon size={20} weight="bold" />
+              <XIcon size={20} weight="bold" className="sheet-close-x" />
             </button>
           </div>
           <div className="mt-4">
@@ -221,11 +221,11 @@ export function BranchChip() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="pressable tap-44 flex h-10 max-w-[11rem] items-center gap-1.5 rounded-full bg-paper-sunk pl-3.5 pr-3 text-[13.5px] font-medium text-ink-soft lg:h-9 lg:max-w-[9.5rem] lg:pl-3 lg:pr-2.5 lg:text-[13px]"
+        className="branch-chip pressable tap-44 flex h-10 max-w-[11rem] items-center gap-1.5 rounded-full bg-paper-sunk pl-3.5 pr-3 text-[13.5px] font-medium text-ink-soft lg:h-9 lg:max-w-[9.5rem] lg:pl-3 lg:pr-2.5 lg:text-[13px]"
       >
-        <StorefrontIcon size={15} weight="fill" className="shrink-0 text-coffee" />
+        <StorefrontIcon size={15} weight="fill" className="branch-chip-store shrink-0 text-coffee" />
         <span className="truncate">{branch.name}</span>
-        <CaretDownIcon size={12} weight="bold" className="shrink-0" />
+        <CaretDownIcon size={12} weight="bold" className="branch-chip-caret shrink-0" />
       </button>
 
       {sheet}

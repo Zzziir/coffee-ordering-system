@@ -1193,3 +1193,113 @@ html:has(dialog:modal) {
     scale: none;
   }
 }
+
+/*
+  Hover life on the customer pages: the home sections, the header's wordmark
+  and branch chip, the chat button and the branch picker. Real pointers only
+  (a tap never leaves something lifted); movement goes under reduced motion,
+  colour stays. `translate`, `scale` and `rotate` are their own properties,
+  so none of this fights .pressable's press scale.
+*/
+.hero-chip,
+.value-cell,
+.value-icon,
+.stamp,
+.stamp svg,
+.visit-row,
+.visit-pin,
+.visit-go,
+.chat-fab,
+.branch-chip,
+.branch-chip-store,
+.branch-chip-caret,
+.branch-option,
+.branch-option-radio,
+.sheet-close-x,
+.hero-chip-cup {
+  transition: translate 300ms var(--ease-out), rotate 300ms var(--ease-out), scale 260ms var(--ease-out),
+    background-color 220ms ease, border-color 220ms ease, color 220ms ease, box-shadow 260ms var(--ease-out),
+    opacity 220ms ease, transform 160ms var(--ease-out);
+}
+.hero-title .dia-char {
+  transition: translate 360ms var(--ease-out), color 300ms ease;
+}
+.wm-letter {
+  display: inline-block;
+}
+.visit-go {
+  opacity: 0;
+  translate: -4px 4px;
+}
+.grow-underline {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% 1.5px no-repeat;
+  transition: background-size 300ms var(--ease-out);
+}
+
+@keyframes wm-hop {
+  40% { translate: 0 -0.2em; }
+}
+@keyframes chat-talk {
+  25% { rotate: -12deg; }
+  60% { rotate: 8deg; }
+}
+@keyframes stamp-wiggle {
+  30% { rotate: -14deg; scale: 1.12; }
+  65% { rotate: 10deg; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Hero: the chip lifts and its cup tips; letters rise where the pointer passes. */
+  .hero-chip:hover { translate: 0 -2px; box-shadow: 0 8px 18px -12px rgb(0 0 0 / 0.35); }
+  .hero-chip:hover .hero-chip-cup { rotate: -14deg; }
+  .hero-title .dia-char:hover { translate: 0 -0.07em; color: var(--color-coffee); }
+
+  /* The three promises: a soft wash, the icon lifts and tilts. */
+  .value-cell:hover { background-color: color-mix(in srgb, var(--color-coffee-tint) 45%, transparent); }
+  .value-cell:hover .value-icon { translate: 0 -3px; rotate: -8deg; background-color: var(--color-coffee); color: var(--color-paper-raised); }
+
+  /* Rewards: hovering the band stamps the card one cup at a time. */
+  .rewards-band:hover .stamp-gifted { scale: 1.06; }
+  .rewards-band:hover .stamp-empty {
+    background-color: color-mix(in srgb, var(--color-coffee) 22%, var(--color-paper-raised));
+    border-color: color-mix(in srgb, var(--color-coffee) 55%, transparent);
+    transition-delay: calc(var(--i) * 55ms);
+  }
+  .rewards-band:hover .stamp-empty svg { color: var(--color-coffee); transition-delay: calc(var(--i) * 55ms); }
+  .rewards-band:hover .stamp-reward { animation: stamp-wiggle 700ms var(--ease-out) 560ms both; border-color: var(--color-coffee); }
+  .rewards-band:hover .stamp-reward svg { color: var(--color-coffee); transition-delay: 560ms; }
+
+  /* Come see us: each branch is a way there. */
+  .visit-row:hover { background-color: color-mix(in srgb, var(--color-coffee-tint) 50%, transparent); }
+  .visit-row:hover .visit-pin { translate: 0 -3px; }
+  .visit-row:hover .visit-go { opacity: 1; translate: 0 0; }
+  .visit-row:hover .visit-name { color: var(--color-coffee-deep); }
+  .grow-underline:hover { background-size: 100% 1.5px; }
+
+  /* Header: the wordmark ripples, the branch chip warms and points down. */
+  .wordmark-wave:hover .wm-letter { animation: wm-hop 520ms var(--ease-out) both; animation-delay: calc(var(--i) * 40ms); }
+  .branch-chip:hover { background-color: var(--color-line); color: var(--color-ink); }
+  .branch-chip:hover .branch-chip-store { translate: 0 -1px; scale: 1.1; }
+  .branch-chip:hover .branch-chip-caret { translate: 0 2px; }
+
+  /* Chat: the button swells a touch and its bubble talks. */
+  .chat-fab:hover { scale: 1.06; box-shadow: 0 16px 30px -14px rgb(0 0 0 / 0.45); }
+  .chat-fab:hover .chat-fab-icon { animation: chat-talk 620ms var(--ease-out); }
+
+  /* Branch picker: options lift, an empty circle previews its check. */
+  .branch-option:not(.is-active):hover { translate: 0 -2px; border-color: color-mix(in srgb, var(--color-coffee) 45%, var(--color-line)); box-shadow: 0 10px 22px -16px rgb(0 0 0 / 0.35); }
+  .branch-option:not(.is-active):hover .branch-option-radio { border-color: var(--color-coffee); box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--color-coffee) 25%, transparent); }
+  .sheet-close:hover .sheet-close-x { rotate: 90deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-chip:hover, .hero-chip:hover .hero-chip-cup, .hero-title .dia-char:hover,
+  .value-cell:hover .value-icon, .rewards-band:hover .stamp-gifted, .visit-row:hover .visit-pin,
+  .branch-chip:hover .branch-chip-store, .branch-chip:hover .branch-chip-caret, .chat-fab:hover,
+  .branch-option:not(.is-active):hover, .sheet-close:hover .sheet-close-x {
+    translate: none; rotate: none; scale: none;
+  }
+  .wordmark-wave:hover .wm-letter, .chat-fab:hover .chat-fab-icon, .rewards-band:hover .stamp-reward { animation: none; }
+  .rewards-band:hover .stamp-empty, .rewards-band:hover .stamp-empty svg { transition-delay: 0ms; }
+}
+

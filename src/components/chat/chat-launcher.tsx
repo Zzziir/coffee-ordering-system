@@ -232,9 +232,9 @@ export function ChatLauncher() {
         <button
           onClick={openChat}
           aria-label="Ask Craffé"
-          className="pressable relative grid size-14 place-items-center rounded-full bg-coffee text-paper shadow-[var(--shadow-pop)]"
+          className="chat-fab pressable relative grid size-14 place-items-center rounded-full bg-coffee text-paper shadow-[var(--shadow-pop)]"
         >
-          <ChatCircleDotsIcon size={26} weight="fill" />
+          <ChatCircleDotsIcon size={26} weight="fill" className="chat-fab-icon" />
           {/* Unread dot that pairs with the greeting card. */}
           {teaser && (
             <span

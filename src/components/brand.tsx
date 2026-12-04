@@ -1,15 +1,30 @@
 import { clsx } from "@/lib/clsx";
 
-/** The CRAFFÉ wordmark. Geometric, tracked, echoing the printed logo. */
+const WORD = "CRAFFÉ";
+
+/**
+ * The CRAFFÉ wordmark. Geometric, tracked, echoing the printed logo. `wave`
+ * sets each letter apart, so hovering its link (`.wordmark-wave`) can ripple
+ * through them; the word itself is still read as one.
+ */
 export function Wordmark({
   className,
   as: Tag = "span",
+  wave = false,
 }: {
   className?: string;
   as?: "span" | "h1" | "div";
+  wave?: boolean;
 }) {
+  if (!wave) return <Tag className={clsx("wordmark leading-none", className)}>{WORD}</Tag>;
   return (
-    <Tag className={clsx("wordmark leading-none", className)}>CRAFFÉ</Tag>
+    <Tag aria-label={WORD} className={clsx("wordmark leading-none", className)}>
+      {[...WORD].map((letter, i) => (
+        <span key={i} aria-hidden className="wm-letter" style={{ "--i": i } as React.CSSProperties}>
+          {letter}
+        </span>
+      ))}
+    </Tag>
   );
 }
 
