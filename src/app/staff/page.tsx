@@ -5,6 +5,7 @@ import { Wordmark } from "@/components/brand";
 import { BRANCH_LIST, branchFullName, openStatusLabel } from "@/lib/branches";
 import { ViewSwitch } from "@/components/view-switch";
 import { LightCord } from "@/components/light-cord";
+import { WORK_ACTIONS, WORK_BAR } from "@/components/admin/container";
 import { getStaffMember, isAdmin, landingPath } from "@/lib/staff";
 import { SignOutButton } from "./sign-out-button";
 
@@ -22,14 +23,14 @@ export default async function StaffIndexPage() {
   return (
     <div className="dashboard-surface min-h-[100dvh]">
       <header className="border-b border-line/70">
-        <div className="mx-auto flex h-16 max-w-2xl items-center justify-between gap-3 px-4 md:px-6">
+        <div className={WORK_BAR}>
           <div className="flex items-center gap-3">
             <Wordmark className="text-[18px] text-ink" />
             <span className="rounded-full bg-paper-sunk px-2.5 py-1 text-[12px] font-medium text-ink-soft">
               Owner view
             </span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className={WORK_ACTIONS}>
             {isAdmin(staff) && <ViewSwitch current="staff" staffHref={landingPath(staff)} />}
             <LightCord length="short" />
             <SignOutButton name={staff.name} />

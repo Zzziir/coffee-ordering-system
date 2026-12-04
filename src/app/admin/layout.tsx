@@ -13,7 +13,7 @@ import { SignOutButton } from "../staff/sign-out-button";
 import { AdminNav } from "./admin-nav";
 import { AdminSidebar } from "./admin-sidebar";
 import { AdminAssistant } from "@/components/admin/admin-assistant";
-import { ADMIN_CONTAINER } from "@/components/admin/container";
+import { ADMIN_CONTAINER, WORK_ACTIONS } from "@/components/admin/container";
 import { clsx } from "@/lib/clsx";
 
 export const dynamic = "force-dynamic";
@@ -55,7 +55,7 @@ export default async function AdminLayout({
                 Admin
               </span>
             </Link>
-            <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <div className={clsx(WORK_ACTIONS, "ml-auto")}>
               {/* The one thing you come here to do, not a place: a button, in
                   the same spot at every width. */}
               <Link
