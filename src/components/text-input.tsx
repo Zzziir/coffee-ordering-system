@@ -5,7 +5,7 @@ import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
 
 /** Shared text-input styling for the account and staff forms. */
 export const textInputClass =
-  "h-12 w-full rounded-[var(--radius-sm)] border border-line bg-paper-raised px-4 text-[15px] text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-coffee";
+  "h-12 w-full rounded-[var(--radius-sm)] border border-line bg-paper-raised px-4 text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-ink-faint hover:border-line-strong focus:border-coffee focus:ring-4 focus:ring-coffee/12";
 
 /**
  * Password field with a show/hide toggle. Leaves room on the right for the eye

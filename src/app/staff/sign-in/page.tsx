@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Wordmark } from "@/components/brand";
+import { AuthShell, type AuthPhoto } from "@/components/auth-shell";
 import { GoogleButton } from "@/components/google-button";
 import { getStaffMember, safeLandingPath } from "@/lib/staff";
 import { signInWithGoogle } from "../actions";
@@ -17,6 +17,13 @@ const NOTICES: Record<string, string> = {
     "This area is for Craffé staff. Sign in with your staff account to continue.",
 };
 
+const PHOTO: AuthPhoto = {
+  src: "/brand/team.jpg",
+  alt: "The Craffé crew outside the shop",
+  eyebrow: "For the Craffé team",
+  line: "Every order for your branch, the moment it comes in.",
+};
+
 export default async function StaffSignInPage({
   searchParams,
 }: {
@@ -30,19 +37,9 @@ export default async function StaffSignInPage({
   if (staff) redirect(safeLandingPath(staff, next ?? null));
 
   return (
-    <div className="flex min-h-[100dvh] flex-col">
-      <header className="border-b border-line/70">
-        <div className="mx-auto flex h-16 max-w-md items-center gap-3 px-5">
-          <Wordmark className="text-[18px] text-ink" />
-          <span className="rounded-full bg-paper-sunk px-2.5 py-1 text-[12px] font-medium text-ink-soft">
-            Barista view
-          </span>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-md flex-1 px-5 pb-16 pt-12">
-        <h1 className="text-[22px] font-bold tracking-tight text-ink">Sign in</h1>
-        <p className="mt-1.5 text-[15px] text-ink-soft">
+    <AuthShell photo={PHOTO} badge="Staff">
+        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.025em] text-ink lg:text-[32px]">Sign in</h1>
+        <p className="mt-2 text-[15.5px] leading-relaxed text-ink-soft">
           Use the account for your branch. You&apos;ll only see orders placed
           there.
         </p>
@@ -58,7 +55,6 @@ export default async function StaffSignInPage({
 
         <GoogleButton action={signInWithGoogle} next={next ?? null} />
         <SignInForm next={next ?? null} />
-      </main>
-    </div>
+    </AuthShell>
   );
 }

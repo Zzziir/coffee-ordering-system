@@ -1000,3 +1000,40 @@ html:has(dialog:modal) {
     animation: none;
   }
 }
+
+/*
+  Sign-in and sign-up (components/auth-shell). The form's parts rise in one
+  after another, quickly, and the photo settles from a touch closer, so the
+  page arrives rather than appears. Both are once per visit.
+*/
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.auth-rise > * {
+  animation: auth-rise 480ms var(--ease-out) both;
+}
+.auth-rise > :nth-child(2) { animation-delay: 45ms; }
+.auth-rise > :nth-child(3) { animation-delay: 90ms; }
+.auth-rise > :nth-child(4) { animation-delay: 135ms; }
+.auth-rise > :nth-child(5) { animation-delay: 180ms; }
+.auth-rise > :nth-child(6) { animation-delay: 225ms; }
+.auth-rise > :nth-child(n + 7) { animation-delay: 270ms; }
+
+@keyframes auth-photo-settle {
+  from {
+    transform: scale(1.06);
+  }
+}
+.auth-photo {
+  animation: auth-photo-settle 1.4s var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-rise > *,
+  .auth-photo {
+    animation: none;
+  }
+}

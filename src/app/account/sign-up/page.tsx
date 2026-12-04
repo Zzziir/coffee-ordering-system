@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { SiteHeader } from "@/components/site-header";
+import { AuthShell, type AuthPhoto } from "@/components/auth-shell";
 import { getCustomer } from "@/lib/customer";
 import { GoogleButton } from "@/components/google-button";
 import { signInWithGoogle } from "../actions";
@@ -7,6 +7,13 @@ import { SignUpForm } from "./sign-up-form";
 import { StackLink } from "@/components/stack-navigation";
 
 export const dynamic = "force-dynamic";
+
+const PHOTO: AuthPhoto = {
+  src: "/brand/hero-drinks.jpg",
+  alt: "Three Craffé drinks on the counter",
+  eyebrow: "Craffé Rewards",
+  line: "Two stamps on the house, the day you join.",
+};
 
 export default async function CustomerSignUpPage({
   searchParams,
@@ -19,14 +26,11 @@ export default async function CustomerSignUpPage({
   if (customer) redirect(next?.startsWith("/account") ? next : "/account");
 
   return (
-    <div className="flex min-h-[100dvh] flex-col">
-      <SiteHeader back="/account/sign-in" showBag={false} title="Create account" />
-
-      <main data-stack-page className="mx-auto w-full max-w-md flex-1 px-5 pb-16 pt-10">
-        <h1 className="text-[22px] font-bold tracking-tight text-ink">
-          Join Craffe Rewards
+    <AuthShell photo={PHOTO} back="/account/sign-in">
+        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.025em] text-ink lg:text-[32px]">
+          Join Craffé Rewards
         </h1>
-        <p className="mt-1.5 text-[15px] text-ink-soft">
+        <p className="mt-2 text-[15.5px] leading-relaxed text-ink-soft">
           Start with 2 free stamps, then earn one for every drink. Your free
           coffee is closer from day one.
         </p>
@@ -34,7 +38,7 @@ export default async function CustomerSignUpPage({
         <GoogleButton action={signInWithGoogle} next={next ?? null} />
         <SignUpForm next={next ?? null} />
 
-        <p className="mt-6 text-center text-[14.5px] text-ink-soft">
+        <p className="mt-8 text-center text-[14.5px] text-ink-soft">
           Already have an account?{" "}
           <StackLink
             href={next ? `/account/sign-in?next=${encodeURIComponent(next)}` : "/account/sign-in"}
@@ -44,7 +48,6 @@ export default async function CustomerSignUpPage({
             Sign in
           </StackLink>
         </p>
-      </main>
-    </div>
+    </AuthShell>
   );
 }
