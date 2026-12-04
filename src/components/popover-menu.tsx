@@ -15,6 +15,8 @@ export type PopoverMenuItem = {
   onSelect?: () => void;
   /** Destructive: listed last by the caller, and coloured only here. */
   danger?: boolean;
+  /** Set apart from the items above by a rule, like Sign out. */
+  separated?: boolean;
   disabled?: boolean;
 };
 
@@ -32,6 +34,7 @@ export function PopoverMenu({
   buttonClassName,
   buttonData,
   heading,
+  menuClassName,
   children,
 }: {
   /** The menu's accessible name. */
@@ -42,8 +45,11 @@ export function PopoverMenu({
   /** For an icon-only button. */
   buttonLabel?: string;
   buttonClassName: (open: boolean) => string;
-  /** Read-only lines above the items, such as who is signed in. */
+  /** Read-only lines above the items, such as who is signed in. A link in
+      it should carry role="menuitem", so arrow keys reach it. */
   heading?: ReactNode;
+  /** Extra classes for the panel, such as a wider width. */
+  menuClassName?: string;
   /** data-* attributes for the button, for a parent that finds it by them. */
   buttonData?: Record<`data-${string}`, string | undefined>;
   children: ReactNode;
@@ -111,6 +117,7 @@ export function PopoverMenu({
       "flex h-11 w-full items-center gap-2.5 rounded-[var(--radius-xs)] px-3 text-left text-[14px] font-medium outline-none transition-colors hover:bg-paper-sunk focus-visible:bg-paper-sunk disabled:opacity-50",
       item.danger ? "text-warn" : "text-ink",
       item.current && "bg-paper-sunk",
+      item.separated && "relative mt-1.5 before:absolute before:inset-x-2 before:-top-1 before:h-px before:bg-line",
     );
 
   return (
@@ -135,9 +142,15 @@ export function PopoverMenu({
         aria-label={label}
         onToggle={onToggle}
         onKeyDown={onKeyDown}
-        className="popover-menu fixed inset-auto m-0 min-w-48 rounded-[var(--radius-sm)] border border-line-strong bg-paper-raised p-1 text-ink shadow-[var(--shadow-pop)]"
+        // Following any link inside (the heading's too) closes the menu, so it
+        // isn't left open over the next page.
+        onClick={(event) => (event.target as HTMLElement).closest("a") && close()}
+        className={clsx(
+          "popover-menu fixed inset-auto m-0 min-w-48 rounded-[var(--radius-sm)] border border-line-strong bg-paper-raised p-1 text-ink shadow-[var(--shadow-pop)]",
+          menuClassName,
+        )}
       >
-        {heading && <div className="border-b border-line px-3 pb-2.5 pt-2">{heading}</div>}
+        {heading && <div className="border-b border-line px-3 pb-3 pt-2.5">{heading}</div>}
         {items.map((item) =>
           item.href ? (
             <Link

@@ -32,9 +32,9 @@ export default async function StaffIndexPage() {
             </span>
           </div>
           <div className={WORK_ACTIONS}>
-            {isAdmin(staff) && <ViewSwitch current="staff" staffHref={landingPath(staff)} />}
+            {isAdmin(staff) && <ViewSwitch current="staff" staffHref={landingPath(staff)} className="hidden sm:flex" />}
             <LightCord length="short" />
-            <ProfileMenu {...profileOf(staff)} />
+            <ProfileMenu {...profileOf(staff, "staff")} />
           </div>
         </div>
       </header>

@@ -67,9 +67,9 @@ export default async function StaffBranchPage({
               </span>
               <span className="sr-only sm:not-sr-only">Live</span>
             </span>
-            {isAdmin(staff) && <ViewSwitch current="staff" staffHref={landingPath(staff)} />}
+            {isAdmin(staff) && <ViewSwitch current="staff" staffHref={landingPath(staff)} className="hidden sm:flex" />}
             <LightCord length="short" />
-            <ProfileMenu {...profileOf(staff)} />
+            <ProfileMenu {...profileOf(staff, "staff")} />
           </div>
         </div>
       </header>

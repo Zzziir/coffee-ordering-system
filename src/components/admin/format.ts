@@ -67,13 +67,7 @@ export function duration(ms: number): string {
 }
 
 /** "AC" from "Ana Cruz": up to two initials for an avatar. */
-export const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
-    .join("");
+export { initialsOf as initials } from "@/lib/avatar";
 
 /** "Sat 2 PM" */
 export const weekdayHour = (at: number) => hourFmt.format(at);

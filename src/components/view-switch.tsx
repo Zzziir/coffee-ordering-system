@@ -12,12 +12,14 @@ import { clsx } from "@/lib/clsx";
 export function ViewSwitch({
   current,
   staffHref,
+  className,
 }: {
   current: "staff" | "admin";
   staffHref: string;
+  className?: string;
 }) {
   return (
-    <div className="flex items-center gap-0.5 rounded-full border border-line bg-paper-sunk/50 p-0.5">
+    <div className={clsx("flex items-center gap-0.5 rounded-full border border-line bg-paper-sunk/50 p-0.5", className)}>
       <Segment
         href={staffHref}
         icon={StorefrontIcon}

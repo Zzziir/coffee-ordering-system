@@ -61,15 +61,16 @@ export default async function AdminLayout({
                   the same spot at every width. */}
               <Link
                 href="/admin/orders/new"
-                aria-label="Log order"
                 className="log-order pressable tap-44 inline-flex h-10 items-center gap-1.5 rounded-full bg-coffee px-3 text-[14px] font-semibold text-paper-raised sm:px-4"
               >
                 <PlusIcon size={16} weight="bold" aria-hidden className="log-order-icon" />
-                <span className="hidden sm:inline">Log order</span>
+                Log order
               </Link>
-              <ViewSwitch current="admin" staffHref={landingPath(staff)} />
+              {/* On a phone the switch lives in the account card instead, where it
+                  has room for its name. */}
+              <ViewSwitch current="admin" staffHref={landingPath(staff)} className="hidden sm:flex" />
               <LightCord length="short" />
-              <ProfileMenu {...profileOf(staff)} />
+              <ProfileMenu {...profileOf(staff, "admin")} />
             </div>
           </div>
           <AdminNav />

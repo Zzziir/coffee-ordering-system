@@ -1,5 +1,6 @@
 import type { BranchId } from "./types";
 import { isBranchId } from "./branches";
+import { isAvatarColor, type AvatarColor } from "./avatar";
 import { createServerSupabase } from "./supabase/server";
 
 /**
@@ -19,7 +20,13 @@ export type StaffMember = {
   /** null only for owners, who work across every branch */
   branchId: BranchId | null;
   role: StaffRole;
+  avatarUrl: string | null;
+  avatarColor: AvatarColor | null;
+  /** Where signing in opens for an admin; null means the board. */
+  home: StaffHome | null;
 };
+
+export type StaffHome = "board" | "admin";
 
 /** The signed-in staff member, or null if nobody is signed in. */
 export async function getStaffMember(): Promise<StaffMember | null> {
@@ -34,7 +41,7 @@ export async function getStaffMember(): Promise<StaffMember | null> {
 
   const { data } = await supabase
     .from("staff")
-    .select("id, email, name, branch_id, role")
+    .select("id, email, name, branch_id, role, avatar_url, avatar_color, home")
     .eq("id", user.id)
     // A deactivated teammate keeps their row (for order history) but loses
     // access on their very next request, not when their token runs out.
@@ -48,6 +55,9 @@ export async function getStaffMember(): Promise<StaffMember | null> {
     name: data.name,
     branchId: isBranchId(data.branch_id) ? data.branch_id : null,
     role: data.role as StaffRole,
+    avatarUrl: data.avatar_url,
+    avatarColor: isAvatarColor(data.avatar_color) ? data.avatar_color : null,
+    home: data.home === "admin" || data.home === "board" ? data.home : null,
   };
 }
 
@@ -65,9 +75,14 @@ export function isAdmin(staff: StaffMember): boolean {
   return staff.role === "owner" || staff.role === "manager";
 }
 
-/** Where signing in should land this person: their board, or the branch list. */
+/** This person's board: their branch's, or the branch list for an owner. */
 export function landingPath(staff: StaffMember): string {
   return staff.branchId ? `/staff/${staff.branchId}` : "/staff";
+}
+
+/** Where signing in opens: the back office if an admin chose it, else their board. */
+export function homePath(staff: StaffMember): string {
+  return isAdmin(staff) && staff.home === "admin" ? "/admin" : landingPath(staff);
 }
 
 /**
@@ -83,5 +98,5 @@ export function safeLandingPath(staff: StaffMember, next: string | null): string
   const requested = next?.startsWith("/staff/") ? next.slice("/staff/".length) : "";
   return isBranchId(requested) && canAccessBranch(staff, requested)
     ? `/staff/${requested}`
-    : landingPath(staff);
+    : homePath(staff);
 }
