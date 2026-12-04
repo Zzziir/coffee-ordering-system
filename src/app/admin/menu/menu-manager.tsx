@@ -140,7 +140,9 @@ export function MenuManager({
           return (
             <section key={cat.id}>
               <h2 className="text-[15px] font-semibold text-ink">{cat.name}</h2>
-              <div className="mt-3 flex flex-col gap-2">
+              {/* One list per category; rows split by hairlines, not each in
+                  its own card. */}
+              <div className="mt-3 divide-y divide-line overflow-hidden rounded-[var(--radius-lg)] border border-line bg-paper-raised">
                 {items.map((item) => (
                   // Keyed by branch so the switch resets its optimistic state
                   // when the owner flips to another store.
@@ -203,11 +205,10 @@ function ItemRow({
     // card); the availability switch sits above that so it still flips here.
     <div
       className={clsx(
-        "row-link flex items-center gap-3 rounded-[var(--radius-md)] border border-line bg-paper-raised px-4 py-3 [--row-radius:var(--radius-md)]",
-        !available && "opacity-60",
+        "row-link flex items-center gap-3 px-4 py-3 [--row-radius:0px]",
       )}
     >
-      <div className="min-w-0 flex-1">
+      <div className={clsx("min-w-0 flex-1", !available && "opacity-55")}>
         <p className="truncate text-[15px] font-medium text-ink">
           <Link href={`/admin/menu/${item.id}`} aria-label={`Edit ${item.name}`} className="row-link-anchor">
             <span className="row-link-text">{item.name}</span>
@@ -227,14 +228,10 @@ function ItemRow({
         </span>
       ) : (
         <div className="row-above flex shrink-0 items-center gap-2.5">
-          <span
-            className={clsx(
-              "text-[12.5px] font-semibold",
-              available ? "text-ready" : "text-warn",
-            )}
-          >
-            {available ? "Available" : "Sold out"}
-          </span>
+          {/* Available is the norm, so only the exception is written. */}
+          {!available && (
+            <span className="text-[12.5px] font-semibold text-warn">Sold out at {branchName}</span>
+          )}
           <button
             type="button"
             role="switch"
