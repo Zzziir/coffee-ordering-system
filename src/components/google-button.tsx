@@ -1,6 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { clsx } from "@/lib/clsx";
+import { PendingLabel, Spinner } from "./pending-label";
 
 /**
  * "Continue with Google", shared by the customer and staff sign-in pages, with
@@ -14,9 +17,20 @@ export function GoogleButton({
   action: (formData: FormData) => Promise<void>;
   next: string | null;
 }) {
+  // Coming back from Google with the browser's back button restores this page
+  // as it was left, still "Opening Google…". A fresh form starts it over.
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setAttempt((n) => n + 1);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
   return (
     <>
-      <form action={action} className="mt-8">
+      <form key={attempt} action={action} className="mt-8">
         {next && <input type="hidden" name="next" value={next} />}
         <SubmitButton />
       </form>
@@ -26,7 +40,7 @@ export function GoogleButton({
         className="mt-6 flex items-center gap-3 text-[13px] text-ink-faint"
       >
         <span className="h-px flex-1 bg-line" />
-        or
+        or with email
         <span className="h-px flex-1 bg-line" />
       </div>
     </>
@@ -39,10 +53,28 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="pressable flex h-14 w-full items-center justify-center gap-3 rounded-full border border-line-strong bg-paper-raised text-[16px] font-semibold text-ink disabled:opacity-70"
+      aria-busy={pending}
+      className="pressable flex h-14 w-full items-center justify-center rounded-full border border-line-strong bg-paper-raised text-[16px] font-semibold text-ink shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[border-color,box-shadow] hover:border-ink/25 hover:shadow-[0_6px_18px_-10px_rgb(0_0_0/0.25)] disabled:cursor-progress"
     >
-      <GoogleMark />
-      {pending ? "Opening Google…" : "Continue with Google"}
+      <PendingLabel
+        pending={pending}
+        idle={
+          <>
+            <GoogleMark />
+            Continue with Google
+          </>
+        }
+        busy={
+          <>
+            {/* The G stays, held in a turning ring, so it's clear where you're headed. */}
+            <span className="relative grid size-7 place-items-center">
+              <GoogleMark />
+              <Spinner className={clsx("absolute inset-0 size-7 text-ink-soft", !pending && "hidden")} />
+            </span>
+            Opening Google…
+          </>
+        }
+      />
     </button>
   );
 }

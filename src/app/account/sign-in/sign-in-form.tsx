@@ -1,10 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
 import { signIn, type AuthState } from "../actions";
 import { Field } from "../fields";
 import { PasswordInput, textInputClass } from "@/components/text-input";
+import { AuthSubmit } from "@/components/auth-submit";
 
 export function SignInForm({ next }: { next: string | null }) {
   const [state, formAction] = useActionState<AuthState, FormData>(signIn, null);
@@ -40,20 +40,8 @@ export function SignInForm({ next }: { next: string | null }) {
         </p>
       )}
 
-      <SubmitButton />
+      <AuthSubmit label="Sign in" pendingLabel="Signing in…" />
     </form>
   );
 }
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="pressable mt-2 flex h-14 w-full items-center justify-center rounded-full bg-ink text-[16px] font-semibold text-paper disabled:opacity-70"
-    >
-      {pending ? "Signing in…" : "Sign in"}
-    </button>
-  );
-}
