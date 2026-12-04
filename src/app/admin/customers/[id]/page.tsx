@@ -2,12 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   CaretLeftIcon,
-  ClockCounterClockwiseIcon,
   EnvelopeSimpleIcon,
   PhoneIcon,
-  ReceiptIcon,
-  TagIcon,
-  WalletIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { listOrders } from "@/lib/admin-orders";
 import { breakdown, itemSales } from "@/lib/analytics";
@@ -28,7 +24,7 @@ import {
   RowArrow,
   RowHeader,
   RowLink,
-  StatTile,
+  StatSummary,
   TableShell,
   Th,
   rowLinkClass,
@@ -113,35 +109,18 @@ export default async function AdminCustomerPage({
         </ul>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile
-          icon={<WalletIcon size={20} weight="fill" />}
-          label="Lifetime spend"
-          value={peso(stats.spend)}
-          sub="paid orders"
-        />
-        <StatTile
-          icon={<ReceiptIcon size={20} weight="fill" />}
-          label="Orders"
-          value={String(stats.orders)}
-          sub={stats.firstOrderAt ? `since ${fullDay(stats.firstOrderAt)}` : "none yet"}
-        />
-        <StatTile
-          icon={<TagIcon size={20} weight="fill" />}
-          label="Average order"
-          value={peso(stats.aov)}
-          sub="per paid order"
-        />
-        <StatTile
-          icon={<ClockCounterClockwiseIcon size={20} weight="fill" />}
-          label="Last order"
-          value={stats.lastOrderAt ? ago(stats.lastOrderAt, now) : "Never"}
-          sub={stats.lastOrderAt ? fullDay(stats.lastOrderAt) : "no orders yet"}
-        />
-      </div>
+      {/* One figure leads; the rest step down beside it. */}
+      <StatSummary
+        lead={{ label: "Lifetime spend", value: peso(stats.spend), sub: "paid orders" }}
+        rest={[
+          { label: "Orders", value: String(stats.orders), sub: stats.firstOrderAt ? `since ${fullDay(stats.firstOrderAt)}` : "none yet" },
+          { label: "Average order", value: peso(stats.aov), sub: "per paid order" },
+          { label: "Last order", value: stats.lastOrderAt ? ago(stats.lastOrderAt, now) : "Never", sub: stats.lastOrderAt ? fullDay(stats.lastOrderAt) : "no orders yet" },
+        ]}
+      />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="Rewards card" hint={`${STAMPS_PER_REWARD} stamps earn a free drink`}>
+        <Panel plain title="Rewards card" hint={`${STAMPS_PER_REWARD} stamps earn a free drink`}>
           <p className="text-[22px] font-bold tracking-tight text-ink">
             {loyalty.progress} of {STAMPS_PER_REWARD}
           </p>
@@ -174,7 +153,7 @@ export default async function AdminCustomerPage({
           </dl>
         </Panel>
 
-        <Panel title="Favourites" hint="By units bought">
+        <Panel plain title="Favourites" hint="By units bought">
           <RankBars
             rows={itemSales(paid)
               .slice(0, 5)
@@ -188,7 +167,7 @@ export default async function AdminCustomerPage({
           />
         </Panel>
 
-        <Panel title="Where they order">
+        <Panel plain title="Where they order">
           <RankBars
             rows={places.map((s) => ({
               key: s.key,

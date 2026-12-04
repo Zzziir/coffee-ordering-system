@@ -1,10 +1,4 @@
 import Link from "next/link";
-import {
-  ArrowsClockwiseIcon,
-  CrownSimpleIcon,
-  UsersThreeIcon,
-  WalletIcon,
-} from "@phosphor-icons/react/dist/ssr";
 import { listOrders } from "@/lib/admin-orders";
 import {
   SEGMENTS,
@@ -30,7 +24,7 @@ import {
   RowHeader,
   RowLink,
   SearchField,
-  StatTile,
+  StatSummary,
   TableShell,
   Th,
   rowLinkClass,
@@ -90,35 +84,18 @@ export default async function AdminCustomersPage({
         sub="Everyone with a Craffé account and how they buy. Guests and walk-ins are counted in the totals but can't be listed one by one."
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile
-          icon={<UsersThreeIcon size={20} weight="fill" />}
-          label="Customers"
-          value={summary.customers.toLocaleString("en-PH")}
-          sub={`${summary.buyers.toLocaleString("en-PH")} have ordered`}
-        />
-        <StatTile
-          icon={<ArrowsClockwiseIcon size={20} weight="fill" />}
-          label="Come back rate"
-          value={percent(summary.repeatRate)}
-          sub="ordered more than once"
-        />
-        <StatTile
-          icon={<WalletIcon size={20} weight="fill" />}
-          label="Lifetime spend"
-          value={peso(summary.lifetimeValue)}
-          sub="average per customer"
-        />
-        <StatTile
-          icon={<CrownSimpleIcon size={20} weight="fill" />}
-          label="From members"
-          value={percent(summary.memberRevenueShare)}
-          sub="of all revenue"
-        />
-      </div>
+      {/* One figure leads; the rest step down beside it. */}
+      <StatSummary
+        lead={{ label: "Customers", value: summary.customers.toLocaleString("en-PH"), sub: `${summary.buyers.toLocaleString("en-PH")} have ordered` }}
+        rest={[
+          { label: "Come back rate", value: percent(summary.repeatRate), sub: "ordered more than once" },
+          { label: "Lifetime spend", value: peso(summary.lifetimeValue), sub: "average per customer" },
+          { label: "From members", value: percent(summary.memberRevenueShare), sub: "of all revenue" },
+        ]}
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Where customers stand" hint="Based on how often and how recently they ordered">
+        <Panel plain title="Where customers stand" hint="Based on how often and how recently they ordered">
           <RankBars
             rows={SEGMENTS.map((s) => ({
               key: s,
@@ -130,7 +107,7 @@ export default async function AdminCustomersPage({
             empty="No customers yet."
           />
         </Panel>
-        <Panel title="Members and guests" hint="Average paid order">
+        <Panel plain title="Members and guests" hint="Average paid order">
           <RankBars
             rows={[
               {

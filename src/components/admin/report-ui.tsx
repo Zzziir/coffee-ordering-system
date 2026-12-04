@@ -11,7 +11,6 @@ import {
 import { clsx } from "@/lib/clsx";
 import { pageWindow, type Page } from "@/lib/paginate";
 import { plural } from "./format";
-import { Spotlight } from "./spotlight";
 import { StickyBand, StickyToolbar } from "./sticky-band";
 
 /** Shared building blocks for the back office report pages. */
@@ -108,37 +107,6 @@ function Delta({ value, versus }: { value: number; versus: string }) {
   );
 }
 
-export function StatTile({
-  icon,
-  label,
-  value,
-  sub,
-  delta,
-  versus = "vs previous period",
-}: {
-  icon?: React.ReactNode;
-  label: string;
-  value: string;
-  sub?: string;
-  /** Change as a fraction. null or undefined shows `sub` instead. */
-  delta?: number | null;
-  versus?: string;
-}) {
-  return (
-    <Spotlight className="rounded-[var(--radius-md)] border border-line bg-paper-raised p-4">
-      <div className="flex items-center gap-2 text-coffee">
-        {icon && <span className="spot-icon inline-flex">{icon}</span>}
-        <span className="text-[12.5px] font-medium text-ink-soft">{label}</span>
-      </div>
-      <p className="mt-2 text-[22px] font-bold tracking-tight tabular-nums text-ink">{value}</p>
-      {delta !== null && delta !== undefined ? (
-        <Delta value={delta} versus={versus} />
-      ) : (
-        sub && <p className="text-[12.5px] text-ink-faint">{sub}</p>
-      )}
-    </Spotlight>
-  );
-}
 
 export type Stat = {
   label: string;
@@ -172,9 +140,9 @@ function StatNote({ stat }: { stat: Stat }) {
  * is big and light, the rest step down into one quiet row split by hairlines.
  * No boxes and no icon tiles, so the eye lands on the lead first.
  */
-export function StatSummary({ lead, rest }: { lead: Stat; rest: Stat[] }) {
+export function StatSummary({ lead, rest, className }: { lead: Stat; rest: Stat[]; className?: string }) {
   return (
-    <section aria-label="Key figures" className="flex flex-col gap-6 border-b border-line pb-6 xl:flex-row xl:items-end xl:gap-14">
+    <section aria-label="Key figures" className={clsx("flex flex-col gap-6 border-b border-line pb-6 xl:flex-row xl:items-end xl:gap-14", className)}>
       <div className="shrink-0">
         <h2 className="text-[13.5px] font-medium text-ink-soft">{lead.label}</h2>
         <Figure value={lead.value} smallPeso className="mt-1 text-[44px] font-medium leading-[1.05] sm:text-[52px]" />

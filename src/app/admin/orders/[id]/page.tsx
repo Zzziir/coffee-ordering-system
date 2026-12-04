@@ -4,11 +4,7 @@ import {
   ArrowRightIcon,
   CaretLeftIcon,
   CheckIcon,
-  ClockIcon,
-  GiftIcon,
   PhoneIcon,
-  ReceiptIcon,
-  WalletIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { getAdminOrder, type OrderStep } from "@/lib/admin-orders";
 import { getBranch } from "@/lib/branches";
@@ -24,7 +20,7 @@ import {
   type OrderStatus,
 } from "@/lib/types";
 import { clock, duration, initials, longStamp, plural } from "@/components/admin/format";
-import { Panel, StatTile } from "@/components/admin/report-ui";
+import { Panel, StatSummary } from "@/components/admin/report-ui";
 import { EventSelect } from "../event-select";
 
 export const dynamic = "force-dynamic";
@@ -101,36 +97,19 @@ export default async function AdminOrderPage({
         </p>
       </div>
 
-      <div className="settle grid grid-cols-2 gap-3 [animation-delay:40ms] lg:grid-cols-4">
-        <StatTile
-          icon={<ReceiptIcon size={20} weight="fill" />}
-          label="Total"
-          value={peso(order.subtotal)}
-          sub={plural(units, "item")}
-        />
-        <StatTile
-          icon={<WalletIcon size={20} weight="fill" />}
-          label="Paid by"
-          value={PAYMENT_LABEL[order.paymentMethod]}
-          sub={order.paid ? "Payment received" : "Payment still due"}
-        />
-        <StatTile
-          icon={<ClockIcon size={20} weight="fill" />}
-          label="Ready in"
-          value={ready ? duration(ready.at - order.createdAt) : "Not yet"}
-          sub={ready ? `ready at ${clock(ready.at)}` : "still being made"}
-        />
-        <StatTile
-          icon={<GiftIcon size={20} weight="fill" />}
-          label="Free drinks"
-          value={String(order.rewardQty)}
-          sub={order.rewardQty > 0 ? `${peso(order.rewardDiscount)} off` : "no reward used"}
-        />
-      </div>
+      {/* One figure leads; the rest step down beside it. */}
+      <StatSummary className="settle"
+        lead={{ label: "Total", value: peso(order.subtotal), sub: plural(units, "item") }}
+        rest={[
+          { label: "Paid by", value: PAYMENT_LABEL[order.paymentMethod], sub: order.paid ? "Payment received" : "Payment still due" },
+          { label: "Ready in", value: ready ? duration(ready.at - order.createdAt) : "Not yet", sub: ready ? `ready at ${clock(ready.at)}` : "still being made" },
+          { label: "Free drinks", value: String(order.rewardQty), sub: order.rewardQty > 0 ? `${peso(order.rewardDiscount)} off` : "no reward used" },
+        ]}
+      />
 
       <div className="settle grid items-start gap-6 [animation-delay:80ms] lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)]">
         <div className="flex flex-col gap-6">
-          <Panel title="Items" hint={`${plural(order.items.length, "line")}, ${plural(units, "item")}`}>
+          <Panel plain title="Items" hint={`${plural(order.items.length, "line")}, ${plural(units, "item")}`}>
             <ul className="divide-y divide-line">
               {order.items.map((line) => {
                 const extras = describeLine(line);
@@ -187,13 +166,13 @@ export default async function AdminOrderPage({
             </dl>
           </Panel>
 
-          <Panel title="Timeline" hint="Who moved it along, and when.">
+          <Panel plain title="Timeline" hint="Who moved it along, and when.">
             <Timeline steps={order.steps} createdAt={order.createdAt} />
           </Panel>
         </div>
 
         <div className="flex flex-col gap-6">
-          <Panel title="Customer">
+          <Panel plain title="Customer">
             {order.customerId ? (
               <Link
                 href={`/admin/customers/${order.customerId}`}
@@ -226,7 +205,7 @@ export default async function AdminOrderPage({
             )}
           </Panel>
 
-          <Panel title="Sold at" hint="Counts toward this place in the sales reports.">
+          <Panel plain title="Sold at" hint="Counts toward this place in the sales reports.">
             <EventSelect
               orderId={order.id}
               orderCode={order.code}

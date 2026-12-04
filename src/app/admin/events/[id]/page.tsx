@@ -1,14 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  BasketIcon,
   CalendarBlankIcon,
   CaretLeftIcon,
   MapPinIcon,
   PlusIcon,
-  ReceiptIcon,
-  TagIcon,
-  TrendUpIcon,
   UserIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { listOrders } from "@/lib/admin-orders";
@@ -35,7 +31,7 @@ import {
   RowArrow,
   RowHeader,
   RowLink,
-  StatTile,
+  StatSummary,
   TableShell,
   Th,
   rowLinkClass,
@@ -148,32 +144,15 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile
-          icon={<TrendUpIcon size={20} weight="fill" />}
-          label="Revenue"
-          value={peso(totals.revenue)}
-          sub="paid sales"
-        />
-        <StatTile
-          icon={<ReceiptIcon size={20} weight="fill" />}
-          label="Sales"
-          value={totals.orders.toLocaleString("en-PH")}
-          sub="transactions"
-        />
-        <StatTile
-          icon={<TagIcon size={20} weight="fill" />}
-          label="Average sale"
-          value={peso(totals.aov)}
-          sub="per transaction"
-        />
-        <StatTile
-          icon={<BasketIcon size={20} weight="fill" />}
-          label="Items sold"
-          value={totals.items.toLocaleString("en-PH")}
-          sub={`${totals.itemsPerOrder.toFixed(1)} per sale`}
-        />
-      </div>
+      {/* One figure leads; the rest step down beside it. */}
+      <StatSummary
+        lead={{ label: "Revenue", value: peso(totals.revenue), sub: "paid sales" }}
+        rest={[
+          { label: "Sales", value: totals.orders.toLocaleString("en-PH"), sub: "transactions" },
+          { label: "Average sale", value: peso(totals.aov), sub: "per transaction" },
+          { label: "Items sold", value: totals.items.toLocaleString("en-PH"), sub: `${totals.itemsPerOrder.toFixed(1)} per sale` },
+        ]}
+      />
 
       {paid.length === 0 ? (
         <EmptyState title="No sales against this event yet.">
@@ -181,12 +160,12 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
         </EmptyState>
       ) : (
         <>
-          <Panel title="How the takings built up" hint="Running total of revenue">
+          <Panel plain title="How the takings built up" hint="Running total of revenue">
             <CumulativeChart label="Running total of revenue" format={peso} points={buildUp} />
           </Panel>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Panel title="Top sellers" hint="By units sold">
+            <Panel plain title="Top sellers" hint="By units sold">
               <RankBars
                 rows={itemSales(paid)
                   .slice(0, 8)
@@ -200,7 +179,7 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
                 empty="No sales yet."
               />
             </Panel>
-            <Panel title="What sold" hint="Share of item revenue by category">
+            <Panel plain title="What sold" hint="Share of item revenue by category">
               <RankBars
                 rows={categorySales(paid, menu).map((c) => ({
                   key: c.id,
@@ -217,7 +196,7 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="How customers paid">
+        <Panel plain title="How customers paid">
           <RankBars
             rows={byPayment.map((s) => ({
               key: s.key,
@@ -231,6 +210,7 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
         </Panel>
 
         <Panel
+          plain
           title="Cash in the till"
           hint="Opening cash plus cash sales, against what was counted"
         >

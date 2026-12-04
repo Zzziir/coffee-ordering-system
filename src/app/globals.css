@@ -447,42 +447,6 @@ html:has(dialog:modal) {
   never leaves a card stuck mid-effect.
 */
 
-/* Pointer glow. components/admin/spotlight writes --spot-x/--spot-y onto the
-   element itself on pointermove. Painted on a ::before behind the content
-   (isolation keeps z-index -1 above the card's own background). */
-.spotlight {
-  position: relative;
-  isolation: isolate;
-  transition: border-color 220ms var(--ease-out);
-}
-.spotlight::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(
-    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    color-mix(in srgb, var(--color-coffee) 16%, transparent),
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity 300ms var(--ease-out);
-}
-
-/* The stat tile icon tips and grows with a hint of overshoot: the one playful
-   beat on a tile that is otherwise all numbers. */
-.spot-icon {
-  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-/* Rank badge in a leaderboard row fills with coffee on hover. */
-.spot-rank {
-  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out),
-    transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
 /* A card that opens something: lifts, borrows a coffee border, and its
    trailing arrow slides in from the left. */
 .lift-card {
@@ -550,20 +514,6 @@ html:has(dialog:modal) {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .spotlight:hover {
-    border-color: color-mix(in srgb, var(--color-coffee) 30%, var(--color-line));
-  }
-  .spotlight:hover::before {
-    opacity: 1;
-  }
-  .spotlight:hover .spot-icon {
-    transform: rotate(-10deg) scale(1.18);
-  }
-  .spotlight:hover .spot-rank {
-    background-color: var(--color-coffee);
-    color: var(--color-paper);
-    transform: scale(1.1);
-  }
 
   .lift-card:hover {
     transform: translateY(-2px);
@@ -846,16 +796,12 @@ html:has(dialog:modal) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spot-icon,
-  .spot-rank,
   .lift-card,
   .lift-arrow,
   .row-link-anchor,
   .row-link-arrow {
     transition-property: opacity, background-color, color, border-color, box-shadow;
   }
-  .spotlight:hover .spot-icon,
-  .spotlight:hover .spot-rank,
   .row-link:hover .row-link-text,
   .rank-row:hover .rank-track,
   .lift-card:hover,
