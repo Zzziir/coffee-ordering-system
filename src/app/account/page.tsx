@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  PencilSimpleIcon,
-  ReceiptIcon,
-  CaretRightIcon,
+  ArrowRightIcon,
+  CameraIcon,
   CoffeeIcon,
   GiftIcon,
+  PencilSimpleIcon,
+  ReceiptIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { SiteHeader } from "@/components/site-header";
 import { StampCard } from "@/components/stamp-card";
@@ -16,14 +17,17 @@ import { getCustomer } from "@/lib/customer";
 import { listCustomerOrders } from "@/lib/store";
 import { computeLoyalty, getLoyaltyProfile } from "@/lib/loyalty";
 import { getMenu } from "@/lib/menu-store";
-import { drinkStickers, peso } from "@/lib/menu";
-import { getBranch } from "@/lib/branches";
-import { STATUS_LABEL, type Order } from "@/lib/types";
+import { drinkStickers } from "@/lib/menu";
 import { SignOutRow } from "./sign-out-button";
 import { StackLink } from "@/components/stack-navigation";
 import { Avatar } from "@/components/avatar";
+import { AVATAR_COLORS, DEFAULT_AVATAR_COLOR } from "@/lib/avatar";
+import { OrderRow } from "./order-row";
 
 export const dynamic = "force-dynamic";
+
+/** How many past orders the account page shows; the rest are on /account/orders. */
+const RECENT_ORDERS = 5;
 
 export default async function AccountPage() {
   const customer = await getCustomer();
@@ -50,24 +54,51 @@ export default async function AccountPage() {
   );
 
   const initials = `${customer.firstName[0] ?? ""}${customer.lastName[0] ?? ""}`.toUpperCase();
+  const band = AVATAR_COLORS[customer.avatarColor ?? DEFAULT_AVATAR_COLOR];
 
   return (
     <div className="flex min-h-[100dvh] flex-col">
       <SiteHeader back="/" showBag={false} title="Account" wide />
 
       <main data-stack-page className="mx-auto w-full max-w-6xl flex-1 px-5 pb-20 pt-6 lg:px-8 lg:pt-10">
-        {/* Identity */}
-        <header className="flex items-center gap-4">
-          <StackLink href="/account/edit" direction="push" aria-label="Edit your photo and details" className="pressable shrink-0 rounded-full">
-            <Avatar initials={initials} url={customer.avatarUrl} color={customer.avatarColor} size={60} className="shadow-[var(--shadow-card)]" />
-          </StackLink>
-          <div className="min-w-0">
-            <h1 className="truncate text-[26px] font-bold tracking-tight text-ink lg:text-[32px]">
-              Hi, {customer.firstName}
-            </h1>
-            <p className="mt-0.5 truncate text-[14.5px] text-ink-soft">{customer.email}</p>
+        {/* Who you are: a soft band in your own avatar colour, your photo
+            over its edge, and the way to change any of it right beside. */}
+        <section className="relative overflow-hidden rounded-[var(--radius-xl)] border border-line bg-paper-raised shadow-[var(--shadow-card)]">
+          <div
+            aria-hidden
+            className="h-20 sm:h-24"
+            style={{
+              backgroundImage: `linear-gradient(120deg, color-mix(in srgb, ${band.from} 30%, transparent), color-mix(in srgb, ${band.to} 14%, transparent))`,
+            }}
+          />
+          <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:gap-5 sm:px-7 sm:pb-6">
+            <StackLink
+              href="/account/edit"
+              direction="push"
+              aria-label="Change your photo"
+              className="pressable group relative -mt-11 w-fit shrink-0 rounded-full sm:-mt-12"
+            >
+              <Avatar initials={initials} url={customer.avatarUrl} color={customer.avatarColor} size={88} className="ring-4 ring-paper-raised" />
+              <span className="absolute bottom-0.5 right-0.5 grid size-8 place-items-center rounded-full border border-line bg-paper-raised text-ink shadow-[var(--shadow-pop)] transition-transform duration-200 group-hover:scale-110">
+                <CameraIcon size={15} weight="bold" aria-hidden />
+              </span>
+            </StackLink>
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-[26px] font-bold leading-tight tracking-tight text-ink lg:text-[30px]">
+                Hi, {customer.firstName}
+              </h1>
+              <p className="mt-0.5 truncate text-[14.5px] text-ink-soft">{customer.email}</p>
+            </div>
+            <StackLink
+              href="/account/edit"
+              direction="push"
+              className="hover-ghost pressable inline-flex h-11 w-fit shrink-0 items-center gap-2 rounded-full border border-line-strong bg-paper px-5 text-[14.5px] font-semibold text-ink"
+            >
+              <PencilSimpleIcon size={16} weight="bold" aria-hidden />
+              Edit profile
+            </StackLink>
           </div>
-        </header>
+        </section>
 
         {/* At-a-glance stats */}
         <div className="mt-6 grid grid-cols-3 gap-3 lg:mt-8 lg:gap-4">
@@ -123,11 +154,24 @@ export default async function AccountPage() {
                 Your past orders will show here once they&apos;re picked up.
               </p>
             ) : (
-              <ul className="mt-2 flex flex-col divide-y divide-line">
-                {pastOrders.map((order) => (
-                  <OrderRow key={order.id} order={order} />
-                ))}
-              </ul>
+              <>
+                <ul className="mt-2 flex flex-col divide-y divide-line">
+                  {pastOrders.slice(0, RECENT_ORDERS).map((order) => (
+                    <OrderRow key={order.id} order={order} />
+                  ))}
+                </ul>
+                {/* The rest live on their own page, so this one stays short. */}
+                {pastOrders.length > RECENT_ORDERS && (
+                  <StackLink
+                    href="/account/orders"
+                    direction="push"
+                    className="hover-ghost pressable mt-3 flex h-11 items-center justify-center gap-1.5 rounded-full border border-line text-[14.5px] font-semibold text-ink"
+                  >
+                    See all {pastOrders.length} orders
+                    <ArrowRightIcon size={15} weight="bold" aria-hidden className="cta-arrow" />
+                  </StackLink>
+                )}
+              </>
             )}
           </section>
         </div>
@@ -145,23 +189,9 @@ export default async function AccountPage() {
           </dl>
         </section>
 
-        {/* Settings-style list at the foot, as most apps have it: editing
-            first, Sign out last and set apart by colour. */}
+        {/* Sign out at the foot, where people expect it, set apart by colour.
+            Editing lives at the top, beside who you are. */}
         <section aria-label="Account settings" className="mt-5 divide-y divide-line overflow-hidden rounded-[var(--radius-lg)] border border-line bg-paper-raised shadow-[var(--shadow-card)] lg:mt-6">
-          <StackLink
-            href="/account/edit"
-            direction="push"
-            className="tap-dim group flex min-h-14 items-center gap-3.5 px-5 py-2.5 transition-colors hover:bg-paper-sunk/60"
-          >
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-coffee-tint text-coffee">
-              <PencilSimpleIcon size={17} weight="bold" aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-medium text-ink">Edit profile</span>
-              <span className="block truncate text-[13px] text-ink-soft">Photo, name and details</span>
-            </span>
-            <CaretRightIcon size={16} weight="bold" aria-hidden className="text-ink-faint transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
-          </StackLink>
           <SignOutRow />
         </section>
       </main>
@@ -192,41 +222,4 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
-const dateFmt = new Intl.DateTimeFormat("en-PH", {
-  timeZone: "Asia/Manila",
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
 
-function OrderRow({ order }: { order: Order }) {
-  const count = order.items.reduce((n, l) => n + l.qty, 0);
-  return (
-    <li>
-      <StackLink
-        href={`/order/${order.id}`}
-        direction="push"
-        className="tap-dim group flex items-center gap-3 rounded-[var(--radius-md)] px-2 py-3 transition-colors hover:bg-paper-sunk/60"
-      >
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-coffee-tint/70 text-[14px] font-bold text-coffee">
-          {order.code}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-semibold text-ink">
-            {getBranch(order.branchId).name} · {peso(order.subtotal)}
-          </span>
-          <span className="block text-[12.5px] text-ink-soft">
-            {dateFmt.format(order.createdAt)} · {count}{" "}
-            {count === 1 ? "item" : "items"} · {STATUS_LABEL[order.status]}
-          </span>
-        </span>
-        <CaretRightIcon
-          size={17}
-          weight="bold"
-          className="shrink-0 text-ink-faint transition-transform duration-200 group-hover:translate-x-0.5"
-        />
-      </StackLink>
-    </li>
-  );
-}
