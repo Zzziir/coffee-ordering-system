@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .env
+
+# impeccable engine binaries: the launcher downloads a verified copy
+**/skills/impeccable/scripts/bin/
